@@ -13,69 +13,78 @@ Thunder Link helps people in Thunder Bay find community services (food banks, sh
 
 ---
 
-## Who is doing what: Sprint 2 (P3)
+## Who is doing what: Sprints 2 and 3 (to P4)
 
-**Sprint goal:** reach about 50% of the backlog with **US-06** (location and distance), **US-07** (plain-language search) and **US-08** (ranked results). That's 21 points, taking us from 18/73 to 39/73. The TA checks working, tested features in the lab, so every story needs tests and must run with `docker compose up`.
+**Goal:** every story in the backlog (US-01 to US-15) working on `main`, tested, and demoable with `docker compose up`. The TA grades the repository and a live demo, so **a story only counts once its PR is merged into `main`**.
 
-Same workflow as Sprint 1: one branch per task, a PR into `main`, CI green, and **one approval from a teammate** before merging. Commit from one GitHub account only.
+**Status on `main` (Nov 29):** US-01 to US-05 done · US-06 backend done · US-09 accounts done · US-11 favourites and US-12 preferences APIs done · database tables for every Sprint 3 story done. Everything else below is open.
 
-### Azad: US-06 backend ✅ done
-- [x] PostGIS `location` column on `services` (generated from lat/lng) with a GiST index: migration `0002`
-- [x] `lat`, `lng`, `max_km` on `/api/services`, `/api/search`, `/api/services/{id}`; `distance_km` on every service; nearest first
-- [x] `api/client.js`: every call takes an optional `{ lat, lng, maxKm }` as its last argument
-- [x] 40 distance tests (SQLite) + 8 PostGIS tests; CI now starts a PostGIS database
-- [x] Contract in [`docs/api.md`](docs/api.md#location-us-06), design in [`docs/architecture.md`](docs/architecture.md#sprint-2-changes-p3)
-- [ ] P3 report PDF ([`docs/reports/p3/`](docs/reports/p3/)): each of you, send me your status and test counts when your PR is merged
+**Rules for every PR**
+- Branch from the latest `main`: `git checkout main && git pull && git checkout -b feature/us-07-smart-search`
+- Build against the contract in [`docs/api.md`](docs/api.md) (Sprint 3 section). If you need a different shape, change `docs/api.md` in your PR and tell whoever uses it.
+- Tests for every acceptance criterion; `pytest` (with the PostGIS line below) and `npm test` pass; CI green; one teammate approves.
+- Open a **draft PR within 3 days** of starting, so the team can see progress.
+- Check it in the browser (360 px phone width too) before asking for review.
+- Commit from one GitHub account only. No AI co-author lines in commits or PRs.
 
-**Your files:** `backend/app/crud/distance.py`, `backend/app/geo.py`, `backend/app/routers/location.py`, `backend/alembic/`, `backend/tests/test_distance.py`, `backend/tests/test_postgis.py`, `frontend/src/api/client.js`, `.github/`, `docs/architecture.md`, `docs/reports/`
+### Azad: setup, database, accounts ✅
+- [x] US-06 backend: PostGIS location column, distances, nearest first, radius (P3)
+- [x] Migration `0003`: `users`, `favourites`, `user_categories`, `search_history`, all with `ON DELETE CASCADE`
+- [x] US-09 backend: register, log in, log out (ends every session), bcrypt hashes, 24 h signed tokens, `get_current_user` / `get_optional_user` / `require_admin`, deactivation stops tokens at once
+- [x] `python -m seed.create_admin <email>`
+- [x] US-11 and US-12 APIs: `/api/me/favourites`, `/api/me/preferences`; `record_search()` / `recent_searches()` for US-07 and US-13
+- [x] `api/client.js`: token handling, register/login/logout/getMe, favourites, preferences
+- [x] Sprint 3 API contract for every remaining endpoint in `docs/api.md`
+- [ ] When the stories below are merged: README demo walkthrough, architecture update, deployment, branch protection
 
-### Dhara: US-06 frontend (location UI)
-The backend is ready: try `http://localhost:8000/api/services?lat=48.3809&lng=-89.2477` after pulling `main` and running `docker compose up -d --build`.
-- [ ] "Use my location" button on the results page: `navigator.geolocation.getCurrentPosition`
-- [ ] Pass the position to the API: `searchServices(q, { lat, lng })`, `getServicesByCategory(slug, { lat, lng })`, `getService(id, { lat, lng })`
-- [ ] Show `distance_km` on each `ServiceCard` and on the details page, e.g. "2.9 km away" (one decimal)
-- [ ] "You are here" marker on `ResultsMap`, included when the map fits its bounds
-- [ ] Location denied or unavailable: show a short message and keep the normal (name-ordered) results
-- [ ] Optional: a radius choice (2 / 5 / 10 km) sent as `maxKm`
-- [ ] Vitest tests: mock `navigator.geolocation` (success and denied) and the API client
-- [ ] Update [`docs/backlog.md`](docs/backlog.md) statuses as stories finish (US-01 to US-05 are Done)
+**Your files:** `backend/app/auth.py`, `backend/app/models/`, `backend/alembic/`, `backend/app/routers/auth.py`, `backend/app/routers/me.py`, `backend/app/crud/users.py`, `backend/seed/`, `frontend/src/api/client.js`, `.github/`, `docs/architecture.md`, `docs/api.md`
 
-**Acceptance criteria (US-06):** with location allowed, every result shows its distance and the list is nearest first; with location denied, results still show (without distances) and the user sees why; the map shows the user's position. *(Check the exact wording against P1.)*
+### Dhara: US-06 location UI, US-13 recommendations, US-14 category suggestion, backlog
+**US-06 (finish the story):** `LocationControl` component + `LocationContext`: "Use my location" (`navigator.geolocation`), or type an address when location is denied (new `GET /api/geocode`, Nominatim, Thunder Bay only, cached, 1 request/second). Pass `{ lat, lng }` to the client functions; show "2.9 km away" on cards and the details page; "You are here" marker on `ResultsMap`; a short message when location is denied.
+*Acceptance:* with location allowed or an address typed, every result shows its distance and the list is nearest first; with location denied the user can type an address, and results still show without it; the map shows the user's position.
 
-**Your files:** `frontend/src/components/ResultsMap.jsx`, a new `frontend/src/components/LocationButton.jsx` (or a `useLocation` hook), `docs/backlog.md`. Coordinate with Kamakshi before editing `ServiceCard.jsx` or the pages.
+**US-13:** `GET /api/me/recommendations` (`backend/app/crud/recommendations.py`): preferences + recent searches + popularity (favourite counts); new users get popular services; never already-saved ones. A "Recommended for you" section on the home page for logged-in users.
+*Acceptance:* a student who chose Food gets Food/student services first with a reason; a new user gets popular services; saved services aren't repeated.
 
-### Santhosh: US-07 plain-language search (timeboxed)
-- [ ] `backend/app/nlp/parser.py`: turn a sentence into `{category, keywords}`. Start simple: a keyword → category map (e.g. "hungry", "meal", "groceries" → Food; "bed", "sleep" → Shelter) plus stop-word removal. No ML needed for Sprint 2.
-- [ ] `GET /api/search/smart?q=<sentence>` (also accepts `lat`, `lng`): parse, then run the normal search with the extracted words, filtered to the detected category
-- [ ] **Fallback (NFR-04):** if parsing finds nothing or raises an error, return the plain keyword search results for the original text. Never return a 500
-- [ ] Response includes what was understood, so the UI can say "Showing Food services for: tonight, meal"
-- [ ] pytest: example sentences per category, fallback on gibberish, fallback when the parser raises, works with a location
-- [ ] Update [`docs/api.md`](docs/api.md) and [`docs/testing-plan.md`](docs/testing-plan.md) (add the Sprint 2 tests)
+**US-14:** `backend/app/nlp/classifier.py`, Naive Bayes on name + description of the listings (plain Python, no ML libraries), and `POST /api/admin/suggest-category`. Santhosh's admin form calls it.
+*Acceptance:* leave-one-out accuracy on the 50 listings is at least 75%; low confidence returns no suggestion; the admin's choice overrides the suggestion.
 
-**Acceptance criteria (US-07):** "I need food tonight" returns Food services; a sentence the parser can't understand still returns keyword results; search never fails because of the NLP step. *(Check against P1.)*
+Also: keep [`docs/backlog.md`](docs/backlog.md) matching what is **merged** (not assigned).
 
-**Your files:** `backend/app/nlp/`, `backend/app/routers/search.py`, `backend/tests/test_nlp.py`, `docs/api.md`, `docs/testing-plan.md`. Reuse `search_query()` in `crud/search.py` and `with_distance()` in `crud/distance.py`.
+**Your files:** `frontend/src/components/LocationControl.jsx`, `frontend/src/context/LocationContext.jsx`, `frontend/src/components/ResultsMap.jsx`, `backend/app/routers/geocode.py`, `backend/app/crud/recommendations.py`, `backend/app/nlp/classifier.py`, `ml/`, `docs/backlog.md`, their tests
 
-### Kamakshi: US-08 ranked results + plain-language search UI
-- [ ] `backend/app/nlp/ranking.py`: score each result, e.g. name match > category match > description match, minus a small amount per km when a location is given. Pure function with unit tests
-- [ ] Use the ranking for `/api/search` and `/api/search/smart` results (agree the hook-in point with Santhosh)
-- [ ] Frontend: a "Sort by: Best match / Nearest" choice on the results page (Nearest only when location is on)
-- [ ] Frontend: show the "understood as" line from US-07 above the results
-- [ ] Tests for the ranking function (pytest) and the sort control (Vitest)
+### Santhosh: US-07 plain-language search, US-10 and US-15 admin, testing plan
+**US-07:** `backend/app/nlp/parser.py` (rule-based: word → category map, stop words, user-type hints like "student", "senior") and `GET /api/search/smart` exactly as in `docs/api.md`. Call Kamakshi's `rank()`; on any parser or ranking error return keyword results with `fallback: true` (never 500). Logged-in users: `record_search()` and use their saved `max_distance_km`.
+*Acceptance:* "I'm a student and I need food" returns Food services with student eligibility first; "somewhere to sleep tonight" returns Shelter; nonsense still returns keyword results; a parser or ranking error still returns results; blank query is 422.
 
-**Acceptance criteria (US-08):** for "food bank", services named "Food Bank" come before ones that only mention it in the description; with a location, of two equally good matches the nearer one comes first. *(Check against P1.)*
+**US-10 (+ NFR-07):** `backend/app/routers/admin.py` with `dependencies=[Depends(require_admin)]`: list (with `is_stale`, stale first), add, edit, remove listings. Admin pages in `frontend/src/pages/admin/` (list + form; the form calls `suggest-category`).
+*Acceptance:* every admin route is 401 for visitors and 403 for normal users; a new listing appears in search at once; editing hours updates them and `last_updated`; listings older than 6 months are flagged.
 
-**Your files:** `backend/app/nlp/ranking.py`, `backend/tests/test_ranking.py`, `frontend/src/pages/ResultsPage.jsx`, `frontend/src/components/`, `frontend/tests/`
+**US-15:** list users (no hashes) and deactivate/reactivate (`end_sessions()` on deactivate; can't deactivate yourself). Users page under `/admin`.
+*Acceptance:* admins see all users without passwords; a deactivated user can't log in and their open sessions stop; reactivating lets them log in again.
 
-### Everyone
-- [ ] Review at least one teammate's PR each week (approve only after running it)
-- [ ] Run the PostGIS tests before opening a backend PR (see [Running the tests](#running-the-tests))
-- [ ] Be ready to demo your own story and explain its acceptance criteria and tests to the TA
+Also: add the Sprint 2 and 3 tests to [`docs/testing-plan.md`](docs/testing-plan.md).
+
+**Your files:** `backend/app/nlp/parser.py`, `backend/app/crud/smart_search.py`, `backend/app/routers/search.py`, `backend/app/routers/admin.py`, `frontend/src/pages/admin/`, `docs/testing-plan.md`, their tests
+
+### Kamakshi: US-08 ranking, and the account, favourites and preferences pages
+**US-08:** `backend/app/nlp/ranking.py`, a pure `rank()` function as described in `docs/api.md`, plus unit tests. Results page: "Sort by: Best match / Nearest / Name" (Nearest only with a location).
+*Acceptance:* on an equal match the closer service wins; for a senior, a seniors service ranks above a youth-only one; the same input gives the same order; a name match ranks above a description-only match.
+
+**US-07 UI:** the results page uses `smartSearch` (add it to `api/client.js` with a test) and shows "Showing Food services for: student" from `understood`.
+
+**US-09 UI:** `AuthContext` (uses `login`, `register`, `logout`, `getMe` from `api/client.js`), Log in and Sign up pages with the server's error messages, a header that shows the email + Log out (and an Admin link for admins), and pages that need an account redirect to Log in.
+*Acceptance:* sign up with 8+ characters logs you in; a wrong password shows "Incorrect email or password"; log out returns you to visitor mode; visiting Favourites while logged out sends you to Log in.
+
+**US-11 UI:** "Save" / "Saved" button on the details page and a My favourites page. **US-12 UI:** Preferences page (user type, max distance, categories).
+*Acceptance:* a saved service appears on My favourites and can be removed; preferences are still there after logging out and in.
+
+**Your files:** `backend/app/nlp/ranking.py`, `frontend/src/context/AuthContext.jsx`, `frontend/src/pages/` (Login, Signup, Favourites, Preferences, Results), `frontend/src/components/` (except `ResultsMap`, `LocationControl`), `frontend/tests/`
 
 ### Order of work
-1. **Now:** pull `main`. US-06 backend and the API client are merged, so Dhara can start right away. Santhosh starts the parser; Kamakshi starts the ranking function (pure Python, needs nothing else).
-2. **Middle:** Santhosh and Kamakshi agree how ranking plugs into `/api/search/smart`; Dhara's location feeds both.
-3. **End:** connect everything, check it in the browser on a phone-width window, send Azad your status for the P3 PDF.
+1. **Now (in parallel):** Kamakshi starts `rank()` (pure Python) and the account pages (the API is ready). Santhosh starts the parser and the admin API. Dhara starts the location UI and the classifier.
+2. **Next:** Santhosh's `/api/search/smart` calls `rank()`; Kamakshi's results page calls `/api/search/smart`; Dhara builds recommendations on the history Santhosh records.
+3. **Before the demo:** everything merged, the README demo walkthrough run start to finish in the browser, `docs/backlog.md` and `docs/testing-plan.md` updated.
 
 ---
 
@@ -158,6 +167,12 @@ docker compose exec backend python -m seed.seed
 ```
 
 It's safe to run more than once: new services are added, changed ones are updated, and nothing is duplicated. It prints what it did, e.g. `categories created: 10, services created: 50, updated: 0, unchanged: 0`.
+
+Create an admin account for the admin pages (US-10, US-15). It asks for a password; running it on an existing account makes that account an admin:
+
+```bash
+docker compose exec backend python -m seed.create_admin admin@example.com
+```
 
 The coordinates are already saved in `services.csv`. After adding new services to the CSV, fill in their coordinates once with:
 
