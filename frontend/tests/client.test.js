@@ -1,5 +1,21 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { getService, getServicesByCategory, searchServices } from '../src/api/client.js'
+import {
+  getCategories,
+  getFavourites,
+  getMe,
+  getPreferences,
+  getService,
+  getServicesByCategory,
+  getToken,
+  login,
+  logout,
+  register,
+  removeFavourite,
+  saveFavourite,
+  savePreferences,
+  searchServices,
+  setToken,
+} from '../src/api/client.js'
 
 function mockFetch(status, body) {
   globalThis.fetch = vi.fn().mockResolvedValue({
@@ -53,5 +69,122 @@ describe('api client with a location (US-06)', () => {
     mockFetch(200, {})
     await getService(3, near)
     expect(fetch).toHaveBeenCalledWith('/api/services/3?lat=48.3809&lng=-89.2477')
+  })
+})
+
+describe('api client accounts (US-09, US-11, US-12)', () => {
+  afterEach(() => {
+    localStorage.clear()
+  })
+
+  it('register and login remember the token', async () => {
+    mockFetch(201, { access_token: 'abc', token_type: 'bearer', user: { email: 'a@b.com' } })
+    const data = await register('a@b.com', 'password1')
+    expect(data.user.email).toBe('a@b.com')
+    expect(getToken()).toBe('abc')
+    expect(fetch).toHaveBeenCalledWith('/api/auth/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: 'a@b.com', password: 'password1' }),
+    })
+
+    mockFetch(200, { access_token: 'def', token_type: 'bearer', user: {} })
+    await login('a@b.com', 'password1')
+    expect(getToken()).toBe('def')
+  })
+
+  it('sends the token with every request once logged in', async () => {
+    setToken('abc')
+    mockFetch(200, [])
+    await getCategories()
+    expect(fetch).toHaveBeenCalledWith('/api/categories', {
+      method: 'GET',
+      headers: { Authorization: 'Bearer abc' },
+    })
+  })
+
+  it('a wrong password throws with the server message and stores no token', async () => {
+    mockFetch(401, { detail: 'Incorrect email or password' })
+    await expect(login('a@b.com', 'nope-nope')).rejects.toMatchObject({
+      status: 401,
+      message: 'Incorrect email or password',
+    })
+    expect(getToken()).toBeNull()
+  })
+
+  it('forgets a token the server rejects', async () => {
+    setToken('expired')
+    mockFetch(401, { detail: 'Session expired, please log in again' })
+    await expect(getFavourites()).rejects.toMatchObject({ status: 401 })
+    expect(getToken()).toBeNull()
+  })
+
+  it('logout tells the server and forgets the token', async () => {
+    setToken('abc')
+    mockFetch(204, null)
+    await logout()
+    expect(fetch).toHaveBeenCalledWith('/api/auth/logout', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer abc' },
+    })
+    expect(getToken()).toBeNull()
+  })
+
+  it('logout forgets the token even if the server is down', async () => {
+    setToken('abc')
+    globalThis.fetch = vi.fn().mockRejectedValue(new Error('offline'))
+    await expect(logout()).rejects.toThrow('offline')
+    expect(getToken()).toBeNull()
+  })
+
+  it('getMe is null for visitors without calling the server', async () => {
+    mockFetch(200, {})
+    expect(await getMe()).toBeNull()
+    expect(fetch).not.toHaveBeenCalled()
+  })
+
+  it('getMe returns the user, or null when the session ended', async () => {
+    setToken('abc')
+    mockFetch(200, { email: 'a@b.com', role: 'admin' })
+    expect(await getMe()).toMatchObject({ role: 'admin' })
+    mockFetch(403, { detail: 'Account is deactivated' })
+    expect(await getMe()).toBeNull()
+  })
+
+  it('saves and removes favourites', async () => {
+    setToken('abc')
+    mockFetch(204, null)
+    expect(await saveFavourite(7)).toBeNull()
+    expect(fetch).toHaveBeenCalledWith('/api/me/favourites/7', {
+      method: 'PUT',
+      headers: { Authorization: 'Bearer abc' },
+    })
+    await removeFavourite(7)
+    expect(fetch).toHaveBeenLastCalledWith('/api/me/favourites/7', {
+      method: 'DELETE',
+      headers: { Authorization: 'Bearer abc' },
+    })
+  })
+
+  it('reads and saves preferences', async () => {
+    setToken('abc')
+    const prefs = { user_type: 'student', max_distance_km: 5, category_slugs: ['food'] }
+    mockFetch(200, { ...prefs, categories: [] })
+    await savePreferences(prefs)
+    expect(fetch).toHaveBeenCalledWith('/api/me/preferences', {
+      method: 'PUT',
+      headers: { Authorization: 'Bearer abc', 'Content-Type': 'application/json' },
+      body: JSON.stringify(prefs),
+    })
+    mockFetch(200, { user_type: 'student', max_distance_km: 5, categories: [] })
+    expect((await getPreferences()).user_type).toBe('student')
+  })
+
+  it('keeps working when localStorage is blocked', async () => {
+    const spy = vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new Error('blocked')
+    })
+    expect(getToken()).toBeNull()
+    spy.mockRestore()
   })
 })
