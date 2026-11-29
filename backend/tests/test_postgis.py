@@ -24,7 +24,7 @@ from app.config import settings
 from app.db import get_db
 from app.geo import GeoPoint, haversine_km
 from app.main import app
-from app.models import Category, Service
+from app.models import Category, Favourite, SearchHistory, Service, User
 
 TEST_URL = os.environ.get("TEST_DATABASE_URL")
 pytestmark = pytest.mark.skipif(not TEST_URL, reason="TEST_DATABASE_URL not set (needs PostgreSQL + PostGIS)")
@@ -67,7 +67,7 @@ def pg(pg_engine):
     session = sessionmaker(bind=pg_engine)()
     yield session
     session.rollback()
-    session.execute(text("TRUNCATE services, categories RESTART IDENTITY CASCADE"))
+    session.execute(text("TRUNCATE services, categories, users RESTART IDENTITY CASCADE"))
     session.commit()
     session.close()
 
@@ -161,3 +161,79 @@ def test_details_with_location_on_postgis(pg, pg_client):
     assert data["distance_km"] == pytest.approx(11.12, rel=0.005)
     missing = pg_client.get("/api/services/999", params={"lat": HOME.lat, "lng": HOME.lng})
     assert missing.status_code == 404
+
+
+# --- migration 0003: accounts, favourites, preferences, search history ---
+
+def make_user(pg, email="user@example.com", **fields):
+    user = User(email=email, password_hash="$2b$04$" + "x" * 53, **fields)
+    pg.add(user)
+    pg.commit()
+    return user
+
+
+def test_accounts_tables_exist(pg):
+    tables = set(pg.scalars(text(
+        "SELECT table_name FROM information_schema.tables WHERE table_schema = 'public'"
+    )))
+    assert {"users", "favourites", "user_categories", "search_history"} <= tables
+
+
+def test_removing_a_listing_cascades_to_favourites(pg):
+    service = add(pg, "Food Bank", HOME.lat, HOME.lng)
+    user = make_user(pg)
+    pg.add(Favourite(user_id=user.id, service_id=service.id))
+    pg.commit()
+    pg.execute(text("DELETE FROM services WHERE id = :i"), {"i": service.id})
+    pg.commit()
+    assert pg.scalar(text("SELECT count(*) FROM favourites")) == 0
+
+
+def test_removing_a_user_cascades_to_their_data(pg):
+    service = add(pg, "Food Bank", HOME.lat, HOME.lng)
+    user = make_user(pg)
+    user.categories = [service.category]
+    pg.add_all([Favourite(user_id=user.id, service_id=service.id),
+                SearchHistory(user_id=user.id, query="food")])
+    pg.commit()
+    pg.execute(text("DELETE FROM users WHERE id = :i"), {"i": user.id})
+    pg.commit()
+    for table in ("favourites", "user_categories", "search_history"):
+        assert pg.scalar(text(f"SELECT count(*) FROM {table}")) == 0, table
+
+
+def test_removing_a_category_keeps_search_history(pg):
+    service = add(pg, "Food Bank", HOME.lat, HOME.lng)
+    user = make_user(pg)
+    pg.add(SearchHistory(user_id=user.id, query="food", category_id=service.category_id))
+    pg.commit()
+    pg.execute(text("DELETE FROM services"))
+    pg.execute(text("DELETE FROM categories"))
+    pg.commit()
+    assert pg.scalar(text("SELECT category_id FROM search_history")) is None
+
+
+def test_database_rejects_bad_role_and_distance(pg):
+    from sqlalchemy.exc import IntegrityError
+
+    for fields in ({"role": "superuser"}, {"max_distance_km": 0}, {"max_distance_km": 500}):
+        with pytest.raises(IntegrityError):
+            make_user(pg, email=f"bad{len(fields)}{list(fields.values())[0]}@example.com", **fields)
+        pg.rollback()
+
+
+def test_emails_are_unique_in_the_database(pg):
+    from sqlalchemy.exc import IntegrityError
+
+    make_user(pg, email="same@example.com")
+    with pytest.raises(IntegrityError):
+        make_user(pg, email="same@example.com")
+    pg.rollback()
+
+
+def test_migration_0003_downgrades_and_upgrades_cleanly(pg_engine, monkeypatch):
+    config = _alembic(TEST_URL, monkeypatch)
+    command.downgrade(config, "0002")
+    with pg_engine.connect() as conn:
+        assert conn.scalar(text("SELECT to_regclass('public.users')")) is None
+    command.upgrade(config, "head")

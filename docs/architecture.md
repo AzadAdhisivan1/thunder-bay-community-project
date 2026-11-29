@@ -47,6 +47,8 @@ flowchart LR
 | **NLP / ranking** | Plain-language search and ranking (US-07, US-08) | `backend/app/nlp/` | — | **Planned** (Sprint 2) |
 | **Database** | PostgreSQL 16 with the PostGIS extension | `db` container | Azad | Done |
 | **Distance (US-06)** | Distance from the user's location; nearest-first order; radius filter | `backend/app/crud/distance.py`, `backend/app/geo.py`, `backend/app/routers/location.py` | Azad | Done (Sprint 2) |
+| **Accounts (US-09)** | Passwords, tokens, logged-in user, admin role | `backend/app/auth.py`, `backend/app/routers/auth.py`, `backend/seed/create_admin.py` | Azad | Done (Sprint 3) |
+| **Me (US-11, US-12)** | The user's favourites, preferences and search history | `backend/app/routers/me.py`, `backend/app/crud/users.py`, `backend/app/models/user.py` | Azad | Done (Sprint 3) |
 
 ## How a request flows
 
@@ -93,9 +95,9 @@ Data is loaded once with `docker compose exec backend python -m seed.seed`, and 
 
 | Layer | Tool | What runs |
 |---|---|---|
-| Backend | pytest + FastAPI TestClient, in-memory SQLite | Models, every endpoint, distance (US-06), seed script, CSV data checks (100 tests) |
-| Backend (PostGIS) | pytest against real PostgreSQL + PostGIS | Migration 0002, generated location column, GiST index, `ST_Distance`/`ST_DWithin` queries (8 tests) |
-| Frontend | Vitest + React Testing Library | Pages, components, map, API client, routing (36 tests) |
+| Backend | pytest + FastAPI TestClient, in-memory SQLite (foreign keys on) | Models, every endpoint, distance (US-06), accounts (US-09), favourites and preferences (US-11, US-12), `create_admin`, seed script, CSV data checks (176 tests) |
+| Backend (PostGIS) | pytest against real PostgreSQL + PostGIS | Migrations 0002 and 0003, generated location column, GiST index, distance queries, cascades and database checks (15 tests) |
+| Frontend | Vitest + React Testing Library | Pages, components, map, API client incl. log-in tokens, routing (47 tests) |
 | CI | GitHub Actions (`.github/workflows/ci.yml`) | Both suites (with a PostGIS service for the backend) plus the frontend production build on every pull request and every push to `main` |
 
 `main` is protected by a ruleset: changes arrive only through pull requests. Details of the test approach are in [`testing-plan.md`](testing-plan.md).
@@ -144,6 +146,37 @@ sequenceDiagram
 | Alembic autogenerate ignores the PostGIS image's own tables | `alembic/env.py` | Without this, `alembic revision --autogenerate` proposed dropping `spatial_ref_sys` and the tiger geocoder tables |
 
 The user's location comes from the browser (Geolocation API) and is sent only with the request; it is never stored (privacy, NFR-03).
+
+## Sprint 3 changes (P4): accounts and personalisation
+
+### Built (Azad)
+
+| Change | Where | Why |
+|---|---|---|
+| Migration `0003`: `users`, `favourites`, `user_categories`, `search_history`; every link to a user or service is `ON DELETE CASCADE` (search history's category is `SET NULL`) | `alembic/versions/0003_accounts.py`, `models/user.py` | Removing a listing (US-10) or a user leaves no orphan rows. Database `CHECK`s back up the API rules (role, distance range) |
+| Passwords hashed with bcrypt (12 rounds), never stored or returned | `app/auth.py` | NFR-03. Over-72-byte passwords are refused because bcrypt would silently ignore the rest |
+| Signed tokens (HS256, 24 h) carrying the user id and a `token_version` | `app/auth.py`, `routers/auth.py` | Stateless, so no session table. Logging out or deactivating bumps `token_version`, which cancels every older token at once |
+| `get_current_user`, `get_optional_user`, `require_admin` dependencies | `app/auth.py` | One place for the 401/403 rules; the admin router applies `require_admin` to every route, so an unprotected admin endpoint can't be added by mistake |
+| `/api/me` profile, favourites (US-11), preferences (US-12); `record_search()` keeps the newest 50 searches per user | `routers/me.py`, `crud/users.py` | Thin endpoints on the new tables; the history helper is what US-07 records into and US-13 reads |
+| `create_admin` command | `seed/create_admin.py` | Admins can't sign up through the API; the first admin is created from the server |
+| Token handling in the API client | `frontend/src/api/client.js` | The token is attached to every call and forgotten when the server rejects it, so pages never handle headers |
+
+```mermaid
+sequenceDiagram
+    participant F as Frontend
+    participant A as routers/auth.py
+    participant P as app/auth.py
+    participant D as users table
+    F->>A: POST /api/auth/login {email, password}
+    A->>D: find user by lower-case email
+    A->>P: verify_password (bcrypt)
+    A-->>F: {access_token (24 h), user}
+    F->>P: GET /api/me/favourites (Authorization: Bearer ...)
+    P->>D: user by id; token_version matches? is_active?
+    P-->>F: 401 / 403, or the request goes ahead
+```
+
+The contract for the remaining Sprint 3 endpoints (smart search, ranking, geocoding, recommendations, classifier, admin) is in [`api.md`](api.md#sprint-3-contract-us-07-to-us-15), with an owner for each.
 
 ### Still planned in Sprint 2
 
