@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { getService } from '../api/client.js'
+import FavouriteButton from '../components/FavouriteButton.jsx'
 
 // Owner: Kamakshi (US-04).
 // Shows name, address, hours, phone, website and eligibility.
@@ -76,6 +77,7 @@ export default function ServiceDetailsPage() {
   return (
     <section className="details-page">
       <h1>{text(service.name)}</h1>
+      <FavouriteButton serviceId={service.id} />
       <dl className="details-list">
         <Field label="Category">{text(service.category?.name)}</Field>
         <Field label="Address">{text(service.address)}</Field>
