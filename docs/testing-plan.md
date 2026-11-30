@@ -54,3 +54,29 @@ Explore the API at http://localhost:8000/docs. Without seeded data, list/search 
 - Non-blocking warnings: upstream Starlette/AnyIO deprecation and React Router v7 future flags.
 
 These are local results, not claimed CI results. The PR's GitHub Actions checks provide the CI result. Real service data, seed idempotency and frontend interaction acceptance tests remain outside this backend change.
+
+## US-10 — admin listings and stale review (Santhosh, 2026-11-30)
+
+On `feature/us-10-admin-listings`, stacked on Kamakshi's account-pages PR so the UI uses her AuthContext and RequireAuth. No teammate feature is reimplemented. Dhara's category suggestion endpoint is a pending integration dependency: the form calls its documented contract; mocked tests cover suggestions, manual override, and unavailable/low-confidence responses.
+
+| Acceptance criterion | Verification |
+|---|---|
+| Every listing/category admin route denies visitors and normal users | `test_admin_listings.py::test_every_admin_listing_route_protected` (10 cases) |
+| Add appears immediately in keyword search; chosen category wins | `test_add_appears_in_search_and_uses_chosen_category` |
+| Edit hours/category and refresh review timestamp | `test_edit_refreshes_hours_timestamp_and_category` |
+| Older than six calendar months is stale; stale first | `test_stale_six_calendar_months_and_order`, `test_calendar_cutoff_clamps_month_end_and_handles_boundary` |
+| Delete removes favourites | `test_delete_removes_favourites_and_search_result` |
+| Duplicate 409, unknown category/invalid input 422, missing 404 | Remaining cases in `test_admin_listings.py` |
+| Real PostgreSQL timezone, geography update and cascade | `test_postgis.py::test_admin_edit_and_delete_on_postgres` |
+| Add/edit/delete UI, cancel/confirm, failures, role guard and suggestion override/races | `frontend/tests/AdminListings.test.jsx` |
+| Admin client token and request contracts | `frontend/tests/admin-client.test.js` |
+
+Local results: **223 backend tests passed** with the real PostGIS test database and **99% app coverage**; **78 frontend tests passed**, production build passed. One existing Auth test intentionally now expects the real Manage listings heading instead of the former Admin placeholder. Browser verification is recorded in the PR. These totals are for this PR's dependency stack, not the whole P4 report.
+
+```bash
+docker compose exec -T -e TEST_DATABASE_URL=postgresql+psycopg://thunderlink:thunderlink@db:5432/thunderlink_test backend pytest --cov=app --cov-report=term-missing
+docker compose exec -T frontend npm test
+docker compose exec -T frontend npm run build
+```
+
+Use only the disposable `thunderlink_test` database for TEST_DATABASE_URL: fixtures rebuild it. Do not point tests at application data. `/api/admin/categories` is an additive, admin-only API documented in docs/api.md; the public category contract is unchanged.

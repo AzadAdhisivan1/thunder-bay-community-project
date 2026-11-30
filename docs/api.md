@@ -155,6 +155,8 @@ Ranking (`app/nlp/ranking.py`, Kamakshi): a pure function, e.g. `rank(services, 
 
 All `/api/admin/*` routes use `require_admin` on the whole router.
 
+US-10 adds `GET /api/admin/categories` → `[{id, name, slug}]` including empty categories, so admins can assign a category even after its last service is removed. The public `/api/categories` still excludes empty categories. This additive endpoint is used only by the admin form.
+
 | Method | Path | Body | Returns |
 |---|---|---|---|
 | GET | `/api/admin/services` | – | services with `is_stale`; stale ones first |
