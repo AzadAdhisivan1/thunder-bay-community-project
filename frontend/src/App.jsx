@@ -2,8 +2,10 @@ import { Route, Routes } from 'react-router-dom'
 import Header from './components/Header.jsx'
 import RequireAuth from './components/RequireAuth.jsx'
 import { AuthProvider } from './context/AuthContext.jsx'
+import FavouritesPage from './pages/FavouritesPage.jsx'
 import HomePage from './pages/HomePage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
+import PreferencesPage from './pages/PreferencesPage.jsx'
 import ResultsPage from './pages/ResultsPage.jsx'
 import ServiceDetailsPage from './pages/ServiceDetailsPage.jsx'
 import SignupPage from './pages/SignupPage.jsx'
@@ -20,12 +22,12 @@ export default function App() {
             <Route path="/services/:id" element={<ServiceDetailsPage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/signup" element={<SignupPage />} />
-            {/* Pages that need an account. US-11/US-12 and US-10 replace these placeholders. */}
+            {/* Pages that need an account. US-10 replaces the admin placeholder. */}
             <Route
               path="/favourites"
               element={
                 <RequireAuth>
-                  <h1>My favourites</h1>
+                  <FavouritesPage />
                 </RequireAuth>
               }
             />
@@ -33,7 +35,7 @@ export default function App() {
               path="/preferences"
               element={
                 <RequireAuth>
-                  <h1>Preferences</h1>
+                  <PreferencesPage />
                 </RequireAuth>
               }
             />

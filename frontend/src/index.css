@@ -317,3 +317,94 @@ input:focus-visible {
   font-size: 0.9rem;
   color: #52606d;
 }
+
+/* Save button on the details page and My favourites (US-11) */
+.favourite {
+  margin: -6px 0 16px;
+}
+
+.favourite .button {
+  margin-top: 0;
+}
+
+.button-saved {
+  color: #1d3557;
+  background: #e3ecf7;
+  border: 1px solid #1d3557;
+}
+
+.favourite-login {
+  display: inline-block;
+  margin: -6px 0 16px;
+  font-weight: 600;
+}
+
+.favourite-item {
+  display: grid;
+  gap: 4px;
+}
+
+.remove-button {
+  justify-self: end;
+  color: #b42318;
+}
+
+/* Preferences page (US-12) */
+.preferences-page {
+  max-width: 520px;
+}
+
+.prefs-form {
+  display: grid;
+  gap: 6px;
+  padding: 16px;
+  background: #fff;
+  border: 1px solid #d9e2ec;
+  border-radius: 8px;
+}
+
+.prefs-form > label {
+  font-weight: 600;
+  margin-top: 6px;
+}
+
+.prefs-form select,
+.prefs-form input[type='number'] {
+  width: 100%;
+  padding: 10px 12px;
+  font-size: 1rem;
+  border: 1px solid #9aa5b1;
+  border-radius: 6px;
+  background: #fff;
+}
+
+.prefs-categories {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 6px 12px;
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  border: 1px solid #d9e2ec;
+  border-radius: 6px;
+}
+
+.prefs-categories legend {
+  padding: 0 4px;
+  font-weight: 600;
+}
+
+.checkbox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+}
+
+.checkbox input {
+  width: 18px;
+  height: 18px;
+}
+
+.status-success {
+  color: #1e7b3c;
+}

@@ -9,6 +9,8 @@ vi.mock('../src/api/client.js', () => ({
   login: vi.fn(),
   register: vi.fn(),
   logout: vi.fn(),
+  getFavourites: vi.fn(),
+  getPreferences: vi.fn(),
 }))
 
 const user = { id: 1, email: 'kam@example.com', role: 'user', is_active: true }
@@ -39,6 +41,8 @@ beforeEach(() => {
   api.getCategories.mockResolvedValue([])
   api.getMe.mockResolvedValue(null)
   api.logout.mockResolvedValue(undefined)
+  api.getFavourites.mockResolvedValue([])
+  api.getPreferences.mockResolvedValue({ user_type: null, max_distance_km: null, categories: [] })
 })
 
 afterEach(() => {
