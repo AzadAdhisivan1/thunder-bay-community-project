@@ -167,6 +167,16 @@ input:focus-visible {
   min-width: 0;
 }
 
+/* What plain-language search understood (US-07) */
+.search-understood {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border-left: 4px solid #1f6feb;
+  background: #eef4ff;
+  color: #1f2933;
+  overflow-wrap: anywhere;
+}
+
 .results-layout {
   display: grid;
   gap: 16px;

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { getServicesByCategory, searchServices } from '../api/client.js'
+import { getServicesByCategory, searchServices, smartSearch } from '../api/client.js'
 import ResultsMap from '../components/ResultsMap.jsx'
 import SearchBar from '../components/SearchBar.jsx'
 import SortControl, { effectiveSort, hasDistances, sortServices } from '../components/SortControl.jsx'
@@ -10,6 +10,32 @@ import ServiceCard from '../components/ServiceCard.jsx'
 // Reads ?category=<slug> or ?q=<text> from the URL, loads results from api/client.js,
 // shows them as ServiceCards and passes the same list to ResultsMap.
 // ?sort=best|nearest|name picks the order (US-08).
+// Typed searches use plain-language search (US-07) and say what was understood.
+
+// The line under the search box, e.g. "Showing Food services for: student".
+// null when the search found no category or user type to report.
+export function describeSearch(search) {
+  if (!search) return null
+  if (search.fallback) return 'Showing keyword results'
+  const category = search.understood?.category?.name
+  const userType = search.understood?.user_type
+  if (category && userType) return `Showing ${category} services for: ${userType}`
+  if (category) return `Showing ${category} services`
+  if (userType) return `Showing services for: ${userType}`
+  return null
+}
+
+// Plain-language search; if that request fails, the plain keyword search still answers
+// (NFR-04), and the page says it is showing keyword results.
+async function loadSearch(query) {
+  try {
+    const data = await smartSearch(query)
+    return { services: data.results, search: { understood: data.understood, fallback: data.fallback } }
+  } catch {
+    return { services: await searchServices(query), search: { fallback: true } }
+  }
+}
+
 export default function ResultsPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const query = (searchParams.get('q') || '').trim()
@@ -17,6 +43,7 @@ export default function ResultsPage() {
 
   const [services, setServices] = useState([])
   const [status, setStatus] = useState('loading')
+  const [search, setSearch] = useState(null)
 
   useEffect(() => {
     if (!query && !category) {
@@ -28,11 +55,15 @@ export default function ResultsPage() {
     let ignore = false
     setStatus('loading')
     setServices([])
-    const load = query ? searchServices(query) : getServicesByCategory(category)
+    setSearch(null)
+    const load = query
+      ? loadSearch(query)
+      : getServicesByCategory(category).then((data) => ({ services: data, search: null }))
     load
       .then((data) => {
         if (!ignore) {
-          setServices(data)
+          setServices(data.services)
+          setSearch(data.search)
           setStatus('done')
         }
       })
@@ -59,11 +90,17 @@ export default function ResultsPage() {
   let heading = 'Results'
   if (query) heading = `Results for "${query}"`
   else if (category) heading = `Category: ${categoryName}`
+  const understood = status === 'done' ? describeSearch(search) : null
 
   return (
     <section className="results-page">
       <h1>{heading}</h1>
       <SearchBar key={query} initialQuery={query} />
+      {understood && (
+        <p className="search-understood" role="status">
+          {understood}
+        </p>
+      )}
 
       {status === 'idle' && (
         <p className="status">
