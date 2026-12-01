@@ -8,6 +8,7 @@ vi.mock('../src/api/client.js', () => ({
   getCategories: vi.fn(() => new Promise(() => {})),
   getServicesByCategory: vi.fn().mockResolvedValue([]),
   searchServices: vi.fn().mockResolvedValue([]),
+  smartSearch: vi.fn().mockResolvedValue({ understood: {}, results: [], fallback: false }),
   getService: vi.fn().mockResolvedValue(null),
   // Same for the logged-in check: the header stays in its loading state.
   getMe: vi.fn(() => new Promise(() => {})),

@@ -118,3 +118,17 @@ On `feature/us-15-admin-users`, stacked on the US-10 admin-router/pages PR. Only
 Local full-suite result on this stack: **236 backend tests passed**, real PostGIS included, **99% app coverage**; **83 frontend tests passed**, production build passed. Chromium browser verification confirmed admin user status changes, actual login rejection while inactive and successful login after reactivation. Mobile users page at 360 px has no horizontal overflow; screenshots inspected. The admin's own account has no deactivate button. Temporary demonstration accounts are removed after verification. CI results are separate and shown on the PR.
 
 The fixtures rebuild only the test database. Never point `TEST_DATABASE_URL` at the application's database. Browser verification and CI status are recorded in the PR. The search UI remains Kamakshi's separate US-07 UI responsibility.
+
+## US-07 — plain-language search UI (Kamakshi, 2026-12-01)
+
+On `feature/us-07-results-ui`. Typed searches on the results page call `smartSearch(query)` (`GET /api/search/smart`); category browsing is unchanged.
+
+| Acceptance criterion | Verification |
+|---|---|
+| Client calls `/api/search/smart` with location, non-default sort and the log-in token | `frontend/tests/client.test.js` (US-07 block) |
+| Results page says what was understood, e.g. "Showing Food services for: student" | `ResultsPage.test.jsx`: `says which category and user type…`, `describeSearch` tests |
+| `fallback: true` shows "Showing keyword results" | `says "Showing keyword results" when the server fell back` |
+| If smart search fails, the page still answers with keyword search (NFR-04) | `falls back to keyword search when plain-language search fails`, `shows the error message when both searches fail` |
+| Ranked order kept for Best match; Sort by still works | `shows the ranked results in the order the server sent them`, `SortControl.test.jsx` |
+
+Local result: **128 frontend tests passed**, production build passed. Browser check against the real API at desktop width and 360 px: "food for students tonight", "somewhere to sleep tonight for seniors" (with Sort by Name) and a nonsense query (keyword fallback); no sideways scrolling.
