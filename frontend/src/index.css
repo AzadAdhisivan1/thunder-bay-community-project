@@ -11,6 +11,11 @@ body {
 }
 
 .app-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
   padding: 12px 16px;
   background: #1d3557;
 }
@@ -227,4 +232,88 @@ input:focus-visible {
 .detail-row dd {
   margin: 2px 0 0;
   overflow-wrap: anywhere;
+}
+
+/* Header account links (US-09) */
+.header-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  min-width: 0;
+}
+
+.header-nav a,
+.header-nav .link-button {
+  color: #fff;
+  font-weight: 600;
+}
+
+.header-email {
+  max-width: 100%;
+  color: #c9d6e8;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.link-button {
+  padding: 0;
+  font: inherit;
+  text-decoration: underline;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+/* Log in and Sign up pages (US-09) */
+.auth-page {
+  max-width: 420px;
+}
+
+.auth-form {
+  display: grid;
+  gap: 6px;
+  padding: 16px;
+  background: #fff;
+  border: 1px solid #d9e2ec;
+  border-radius: 8px;
+}
+
+.auth-form label {
+  font-weight: 600;
+  margin-top: 6px;
+}
+
+.auth-form input {
+  width: 100%;
+  padding: 10px 12px;
+  font-size: 1rem;
+  border: 1px solid #9aa5b1;
+  border-radius: 6px;
+}
+
+.auth-form button,
+.button {
+  justify-self: start;
+  margin-top: 10px;
+  padding: 10px 16px;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #fff;
+  background: #1d3557;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.auth-form button:disabled,
+.button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.hint {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #52606d;
 }
