@@ -257,3 +257,17 @@ def test_admin_edit_and_delete_on_postgres(pg, pg_client):
     assert pg.scalar(text('SELECT ST_Y(location::geometry) FROM services WHERE id=:id'), {'id':service.id}) == pytest.approx(HOME.lat+.01)
     assert pg_client.delete(f'/api/admin/services/{service.id}', headers=headers).status_code == 204
     assert pg.scalar(text('SELECT count(*) FROM favourites')) == 0
+
+
+def test_smart_search_with_postgis_location(pg, pg_client):
+    add(pg, 'Far Food', 48.4809, HOME.lng)
+    near = add(pg, 'Near Food', HOME.lat, HOME.lng)
+    response = pg_client.get('/api/search/smart', params={
+        'q': 'I need a meal', 'lat': HOME.lat, 'lng': HOME.lng, 'max_km': 2, 'sort': 'nearest',
+    })
+    assert response.status_code == 200
+    data = response.json()
+    assert data['fallback'] is False
+    assert data['understood']['category']['slug'] == 'food'
+    assert [s['id'] for s in data['results']] == [near.id]
+    assert data['results'][0]['distance_km'] == 0
