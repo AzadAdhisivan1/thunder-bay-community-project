@@ -22,7 +22,7 @@ flowchart LR
     subgraph BE[Backend container :8000]
         R[Routers] --> CR[CRUD queries] --> M[Models]
         R --> S[Schemas]
-        N[NLP / ranking - planned]:::planned -.-> CR
+        CR --> N[NLP: parser + ranking]
     end
     M -->|SQLAlchemy| DB[(PostgreSQL + PostGIS :5432)]
     SEED[seed.py + services.csv] -->|loads| DB
@@ -34,8 +34,8 @@ flowchart LR
 
 | Component | Responsibility | Files | Owner | Status |
 |---|---|---|---|---|
-| **Pages** | Home (search + categories), Results (list + map), Service details | `frontend/src/pages/` | Kamakshi | Routes exist; page content in progress |
-| **Components** | `SearchBar`, `CategoryList`, `ServiceCard`, `ResultsMap` | `frontend/src/components/` | Kamakshi, Dhara (map) | `ResultsMap` done; others in progress |
+| **Pages** | Home (search + categories), Results (list + map, plain-language search, Sort by), Service details, Log in, Sign up, My favourites, Preferences | `frontend/src/pages/` | Kamakshi (admin pages: Santhosh) | Done |
+| **Components** | `SearchBar`, `CategoryList`, `ServiceCard`, `SortControl`, `FavouriteButton`, `Header`, `RequireAuth`, `ResultsMap` | `frontend/src/components/` | Kamakshi, Dhara (map) | Done |
 | **API client** | The only place the frontend calls the backend | `frontend/src/api/client.js` | Azad | Done |
 | **Routers** | HTTP endpoints: validate input, return errors (404, 422) | `backend/app/routers/` | Santhosh | Done |
 | **Schemas** | The exact JSON shape every endpoint returns | `backend/app/schemas/` | Azad | Done |
@@ -44,7 +44,7 @@ flowchart LR
 | **Migrations** | Versioned schema changes; enables PostGIS | `backend/alembic/` | Azad | Done |
 | **Seed** | Loads `services.csv` into the database without duplicates | `backend/seed/seed.py` | Azad | Done |
 | **Data + geocoding** | 50 checked Thunder Bay services; one-off coordinate lookup | `backend/seed/data/services.csv`, `backend/seed/geocode.py` | Dhara | Done |
-| **NLP / ranking** | Plain-language search and ranking (US-07, US-08) | `backend/app/nlp/` | — | **Planned** (Sprint 2) |
+| **NLP / ranking** | Plain-language search and ranking (US-07, US-08) | `backend/app/nlp/`, `backend/app/crud/smart_search.py` | Santhosh (parser), Kamakshi (ranking) | Done (Sprint 3) |
 | **Database** | PostgreSQL 16 with the PostGIS extension | `db` container | Azad | Done |
 | **Distance (US-06)** | Distance from the user's location; nearest-first order; radius filter | `backend/app/crud/distance.py`, `backend/app/geo.py`, `backend/app/routers/location.py` | Azad | Done (Sprint 2) |
 | **Accounts (US-09)** | Passwords, tokens, logged-in user, admin role | `backend/app/auth.py`, `backend/app/routers/auth.py`, `backend/seed/create_admin.py` | Azad | Done (Sprint 3) |

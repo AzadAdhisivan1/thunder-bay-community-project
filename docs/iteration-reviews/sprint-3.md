@@ -1,6 +1,6 @@
 # Sprint 3 review (P4 → P5)
 
-Sprint 3: November 8 to December 1, 2026 (PRs #10 to #19).
+Sprint 3: November 8 to December 1, 2026 (PRs #10 to #20).
 
 ## 1. What we planned
 
@@ -10,7 +10,7 @@ Finish Sprint 2 (US-06 UI, US-07, US-08) and deliver US-09 to US-15, so the fina
 
 | Story | Status on `main` | PR |
 |---|---|---|
-| US-07 | Backend done (`/api/search/smart`, parser, keyword fallback); results page still uses keyword search | #15 |
+| US-07 | Done: `/api/search/smart`, parser, keyword fallback; results page shows what was understood ("Showing Food services for: student") | #15, #20 |
 | US-08 | Done: `rank()` plus Sort by Best match / Nearest / Name | #13 |
 | US-09 | Done: bcrypt passwords, 24 h signed tokens, logout ends every session; log in / sign up pages | #10, #11 |
 | US-10 | Done: admin listings API and pages, stale flag after 6 months (NFR-07) | #16 |
@@ -19,7 +19,7 @@ Finish Sprint 2 (US-06 UI, US-07, US-08) and deliver US-09 to US-15, so the fina
 | US-06 | API done in Sprint 2; location UI still open | – |
 | US-13, US-14 | Not merged | – |
 
-Done on `main`: 44 of 73 points (60%). Tests: 289 backend (including PostGIS) and 112 frontend, all passing in CI.
+Done on `main`: 52 of 73 points (71%). Tests: 289 backend (including PostGIS) and 128 frontend, all passing in CI.
 
 ## 3. Difficulties
 

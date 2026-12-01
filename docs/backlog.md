@@ -2,7 +2,7 @@
 
 Owner: Dhara. **Status follows the repository**: a story is Done only when every part of it is merged into `main` with tests. Status values: To Do, In Progress, Done, Moved, Cut.
 
-Last updated: December 1, 2026 (after PR #19).
+Last updated: December 1, 2026 (after PR #20).
 
 | Order | ID | Story | Priority | Points | Sprint | Owner | Status | Evidence on `main` |
 |---|---|---|---|---|---|---|---|---|
@@ -12,7 +12,7 @@ Last updated: December 1, 2026 (after PR #19).
 | 4 | US-04 | View service details | Critical | 2 | 1 | Santhosh (API), Kamakshi (UI) | Done | PRs #3, #8 |
 | 5 | US-05 | See results on a map | Critical | 5 | 1 | Dhara | Done | Leaflet + OpenStreetMap (PR #5) |
 | 6 | US-06 | Use my location for distance | Critical | 5 | 2 | Azad (API), Dhara (UI) | In Progress | API done: PostGIS distances, nearest first, radius (PR #9). Left: location button, typed-address fallback, distances in the UI |
-| 7 | US-07 | Plain language search | Critical | 8 | 2 | Santhosh (API), Kamakshi (UI) | In Progress | `/api/search/smart` with keyword fallback (PR #15). Left: results page calls it and shows what was understood |
+| 7 | US-07 | Plain language search | Critical | 8 | 2 | Santhosh (API), Kamakshi (UI) | Done | `/api/search/smart` with keyword fallback (PR #15); results page uses it and shows what was understood (PR #20) |
 | 8 | US-08 | Ranked results | Major | 8 | 2 | Kamakshi | Done | `rank()` and Sort by (PR #13) |
 | 9 | US-09 | Register and log in | Major | 5 | 3 | Azad (API), Kamakshi (UI) | Done | PRs #10, #11 |
 | 10 | US-10 | Admin manages listings | Major | 5 | 3 | Santhosh | Done | Admin API and pages, stale flag (PR #16) |
@@ -22,7 +22,7 @@ Last updated: December 1, 2026 (after PR #19).
 | 14 | US-14 | ML category suggestion | Minor | 8 | 3 | Dhara | To Do | Admin form already calls the agreed endpoint and falls back without it (PR #16) |
 | 15 | US-15 | Admin manages users | Trivial | 2 | 3 | Santhosh | Done | Deactivate/reactivate ends sessions (PR #17) |
 
-**Total 73 points. Done on `main`: 44 (60%).** In progress: US-06, US-07 (13 points, backend parts merged). To Do: US-13, US-14 (16 points).
+**Total 73 points. Done on `main`: 52 (71%).** In progress: US-06 (5 points, API merged). To Do: US-13, US-14 (16 points).
 
 Not user stories, still open: hosted deployment; requiring one approval on `main` (owner setting); Safari and Firefox checks (NFR-06); phone-only entries for shelters with confidential addresses.
 
