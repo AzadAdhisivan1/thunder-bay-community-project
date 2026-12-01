@@ -73,6 +73,24 @@ On `feature/us-10-admin-listings`, stacked on Kamakshi's account-pages PR so the
 
 Local results: **223 backend tests passed** with the real PostGIS test database and **99% app coverage**; **78 frontend tests passed**, production build passed. One existing Auth test intentionally now expects the real Manage listings heading instead of the former Admin placeholder. Browser verification is recorded in the PR. These totals are for this PR's dependency stack, not the whole P4 report.
 
+## US-07 — plain-language search (Santhosh, 2026-11-30)
+
+Implementation is on `feature/us-07-smart-search`, stacked on Kamakshi's US-08 ranking PR; this is not a claim of merge into `main`. The integration uses her existing signature `rank(services, keywords, user_type=None, distances=None)` without changing her ranking implementation or results-page UI.
+
+| Acceptance criterion | Verification |
+|---|---|
+| Rule-based categories, stop words and user-type hints | `test_smart_search.py::test_parser` (14 cases) |
+| Student food requests prioritize student eligibility; sleep tonight finds Shelter | `test_student_food_and_explanation`, `test_sleep_maps_to_shelter` |
+| Nonsense/empty interpretation uses original keyword query | `test_nonsense_falls_back_to_original_keyword_query`, `test_stopwords_still_fall_back_to_keyword_matches` |
+| Parser/ranker exceptions never re-enter ranking in fallback | `test_nlp_exception_uses_keyword_order_once` (both failure paths, with distances) |
+| Blank query and invalid sort/location return 422 | `test_blank_queries`, `test_invalid_search_params` |
+| Sort, radius, signed-in history and saved-distance override | `test_sort_and_radius`, `test_saved_distance_explicit_override_and_history` |
+| Real PostGIS smart-search radius and distance | `test_postgis.py::test_smart_search_with_postgis_location` |
+
+Local full-suite result on this dependency stack: **244 backend tests passed**, **99% app statement coverage**; **58 frontend tests passed**, production build passed. Counts include the existing US-08 dependency tests. Existing Starlette and React Router deprecation/future warnings remain.
+
+Run the real database suite (uses a separate, disposable `thunderlink_test` database):
+
 ```bash
 docker compose exec -T -e TEST_DATABASE_URL=postgresql+psycopg://thunderlink:thunderlink@db:5432/thunderlink_test backend pytest --cov=app --cov-report=term-missing
 docker compose exec -T frontend npm test
@@ -82,3 +100,5 @@ docker compose exec -T frontend npm run build
 Use only the disposable `thunderlink_test` database for TEST_DATABASE_URL: fixtures rebuild it. Do not point tests at application data. `/api/admin/categories` is an additive, admin-only API documented in docs/api.md; the public category contract is unchanged.
 
 US-10 browser verification: Chromium at 1280 px and 360 px, against the real local PostgreSQL API with uniquely named synthetic records. Verified visitor redirect, normal-user rejection, admin login, stale flag, edit, create, suggestion-unavailable/manual-category path, cancel and confirmed delete. Fixed explicit textarea label associations and mobile table-caption sizing after visual inspection. No page errors or horizontal overflow. Browser fixtures are removed after the combined verification.
+
+The fixtures rebuild only the test database. Never point `TEST_DATABASE_URL` at the application's database. Browser verification and CI status are recorded in the PR. The search UI remains Kamakshi's separate US-07 UI responsibility.
