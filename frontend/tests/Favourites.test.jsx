@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import App from '../src/App.jsx'
 import * as api from '../src/api/client.js'
@@ -36,6 +36,14 @@ const shelter = {
   name: 'Shelter House',
   category: { id: 2, name: 'Shelter', slug: 'shelter' },
   address: '420 George St, Thunder Bay, ON',
+}
+
+// The Save button is shown, but disabled, while the user's favourites load. Clicking it then
+// does nothing, so wait until it is enabled (otherwise the test fails when the machine is busy).
+async function readyButton(name) {
+  const button = await screen.findByRole('button', { name })
+  await waitFor(() => expect(button).toBeEnabled())
+  return button
 }
 
 // A pretend server that remembers favourites, like the real /api/me/favourites.
@@ -86,7 +94,7 @@ describe('Save button (US-11)', () => {
     fakeFavouritesServer()
     renderWithAuth(<FavouriteButton serviceId={5} />)
 
-    const button = await screen.findByRole('button', { name: 'Save' })
+    const button = await readyButton('Save')
     expect(button).toHaveAttribute('aria-pressed', 'false')
     fireEvent.click(button)
 
@@ -112,7 +120,7 @@ describe('Save button (US-11)', () => {
     api.saveFavourite.mockRejectedValue(new Error('Request failed: 500'))
     renderWithAuth(<FavouriteButton serviceId={5} />)
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Save' }))
+    fireEvent.click(await readyButton('Save'))
 
     expect(await screen.findByRole('alert')).toHaveTextContent(/could not save/i)
     expect(screen.getByRole('button', { name: 'Save' })).toBeInTheDocument()
@@ -162,7 +170,7 @@ describe('saving and removing a favourite end to end (US-11 acceptance)', () => 
       </MemoryRouter>,
     )
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Save' }))
+    fireEvent.click(await readyButton('Save'))
     await screen.findByRole('button', { name: 'Saved' })
 
     fireEvent.click(within(screen.getByRole('banner')).getByRole('link', { name: 'Favourites' }))
