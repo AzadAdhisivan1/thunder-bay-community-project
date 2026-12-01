@@ -17,7 +17,7 @@ Thunder Link helps people in Thunder Bay find community services (food banks, sh
 
 **Goal:** every story in the backlog (US-01 to US-15) working on `main`, tested, and demoable with `docker compose up`. The TA grades the repository and a live demo, so **a story only counts once its PR is merged into `main`**.
 
-**Status on `main` (Nov 29):** US-01 to US-05 done · US-06 backend done · US-09 accounts done · US-11 favourites and US-12 preferences APIs done · database tables for every Sprint 3 story done. Everything else below is open.
+**Status on `main` (Dec 1, 44 of 73 points):** Done: US-01 to US-05, US-08, US-09, US-10, US-11, US-12, US-15. In progress: US-06 (API done, location UI open), US-07 (API done, results page open). To do: US-13, US-14. Details in [`docs/backlog.md`](docs/backlog.md).
 
 **Rules for every PR**
 - Branch from the latest `main`: `git checkout main && git pull && git checkout -b feature/us-07-smart-search`
@@ -35,7 +35,8 @@ Thunder Link helps people in Thunder Bay find community services (food banks, sh
 - [x] US-11 and US-12 APIs: `/api/me/favourites`, `/api/me/preferences`; `record_search()` / `recent_searches()` for US-07 and US-13
 - [x] `api/client.js`: token handling, register/login/logout/getMe, favourites, preferences
 - [x] Sprint 3 API contract for every remaining endpoint in `docs/api.md`
-- [ ] When the stories below are merged: README demo walkthrough, architecture update, deployment, branch protection
+- [x] README demo walkthrough, backlog brought in line with `main`, Sprint 1 to 3 iteration reviews
+- [ ] When the stories below are merged: architecture update, deployment
 
 **Your files:** `backend/app/auth.py`, `backend/app/models/`, `backend/alembic/`, `backend/app/routers/auth.py`, `backend/app/routers/me.py`, `backend/app/crud/users.py`, `backend/seed/`, `frontend/src/api/client.js`, `.github/`, `docs/architecture.md`, `docs/api.md`
 
@@ -181,6 +182,19 @@ docker compose exec backend python -m seed.geocode
 ```
 
 Stop everything with `Ctrl+C`, or `docker compose down`. Add `-v` to also wipe the database.
+
+## Demo walkthrough
+
+Run this start to finish before every release and before the P6 demo. It assumes the app is running, the data is seeded and an admin exists (see above). Use a fresh browser window.
+
+1. **Browse and search (US-02 to US-05).** Open http://localhost:5173. Click **Food**: 11 services appear as cards and as markers on the map. Click a marker, then **View details**. Back on the home page, search for `food bank` (4 results), then for `zzzz` ("No results found" with a link to the categories), then press Search with an empty box ("Please type something to search").
+2. **Ranking (US-08).** On any results page, switch **Sort by** between Best match, Name and Nearest (Nearest needs a location).
+3. **Accounts (US-09).** Click **Sign up**, try a 5-character password (rejected), then sign up with 8+ characters: you are logged in and your email shows in the header. Open http://localhost:5173/favourites in a private window: you are sent to **Log in**.
+4. **Favourites and preferences (US-11, US-12).** On a details page click **Save**, then open **My favourites** and remove it. On **Preferences**, choose Student, 5 km and Food; log out and back in: the choices are still there.
+5. **Admin (US-10, US-15, NFR-07).** Log in as the admin. Under **Admin**: listings older than 6 months are flagged; add a listing and search for it (it appears straight away); edit its hours; delete it. Under **Users**, deactivate the account from step 3, then try to log in with it ("Account is deactivated"), and reactivate it.
+6. **API (all stories).** http://localhost:8000/docs lists every endpoint. For example, `GET /api/search/smart?q=I need food tonight&lat=48.3809&lng=-89.2477` returns Food services nearest first with what was understood (US-06, US-07).
+
+Not in this walkthrough yet, because they aren't merged: the "Use my location" button and distances in the UI (US-06), the results page using plain-language search (US-07), recommendations (US-13) and category suggestion (US-14).
 
 ## Running the tests
 
