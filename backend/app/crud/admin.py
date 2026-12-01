@@ -70,3 +70,26 @@ def save_service(db: Session, data: ServiceIn, service_id: int | None = None) ->
 def delete_service(db: Session, service_id: int) -> None:
     db.delete(require_service(db, service_id))
     db.commit()  # Database ON DELETE CASCADE removes favourites.
+
+
+# US-15: administrative account status. Passwords never leave UserOut.
+def list_users(db: Session):
+    from app.models import User
+    return db.scalars(select(User).order_by(User.created_at.desc(), User.id.desc())).all()
+
+
+def set_user_active(db: Session, user_id: int, active: bool, actor_id: int):
+    from app.crud.users import end_sessions
+    from app.models import User
+    user = db.get(User, user_id)
+    if user is None:
+        raise HTTPException(status_code=404, detail="User not found")
+    if user.id == actor_id and not active:
+        raise HTTPException(status_code=409, detail="You can't deactivate your own account")
+    user.is_active = active
+    if not active:
+        end_sessions(db, user)  # Commits status and version together; all previous tokens expire.
+    else:
+        db.commit()
+    db.refresh(user)
+    return user

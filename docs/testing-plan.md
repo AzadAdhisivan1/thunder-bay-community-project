@@ -101,4 +101,20 @@ Use only the disposable `thunderlink_test` database for TEST_DATABASE_URL: fixtu
 
 US-10 browser verification: Chromium at 1280 px and 360 px, against the real local PostgreSQL API with uniquely named synthetic records. Verified visitor redirect, normal-user rejection, admin login, stale flag, edit, create, suggestion-unavailable/manual-category path, cancel and confirmed delete. Fixed explicit textarea label associations and mobile table-caption sizing after visual inspection. No page errors or horizontal overflow. Browser fixtures are removed after the combined verification.
 
+## US-15 — admin user status (Santhosh, 2026-11-30)
+
+On `feature/us-15-admin-users`, stacked on the US-10 admin-router/pages PR. Only account listing and status management are added; authentication and account creation remain Azad/Kamakshi's implementation.
+
+| Acceptance criterion | Verification |
+|---|---|
+| Both admin user routes require admin role (401/403) | `test_admin_users.py::test_every_user_admin_route_protected` |
+| Newest-first user list never exposes hashes | `test_lists_users_newest_first_without_passwords` |
+| Deactivation blocks login and existing tokens; reactivation needs a fresh login | `test_deactivation_ends_every_session_and_reactivation_requires_new_login` |
+| Cannot deactivate yourself; session remains valid | `test_self_deactivation_blocked_without_losing_session` |
+| Unknown user 404, strict boolean body 422, no role changes | `test_unknown_user`, `test_strict_status_body` |
+| Confirmation/cancel, deactivate/reactivate, self guard, API errors | `frontend/tests/AdminUsers.test.jsx` |
+| Client sends only status with authentication | `admin-client.test.js` |
+
+Local full-suite result on this stack: **236 backend tests passed**, real PostGIS included, **99% app coverage**; **83 frontend tests passed**, production build passed. Chromium browser verification confirmed admin user status changes, actual login rejection while inactive and successful login after reactivation. Mobile users page at 360 px has no horizontal overflow; screenshots inspected. The admin's own account has no deactivate button. Temporary demonstration accounts are removed after verification. CI results are separate and shown on the PR.
+
 The fixtures rebuild only the test database. Never point `TEST_DATABASE_URL` at the application's database. Browser verification and CI status are recorded in the PR. The search UI remains Kamakshi's separate US-07 UI responsibility.
