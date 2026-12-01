@@ -15,6 +15,7 @@ import {
   savePreferences,
   searchServices,
   setToken,
+  smartSearch,
 } from '../src/api/client.js'
 
 function mockFetch(status, body) {
@@ -186,5 +187,49 @@ describe('api client accounts (US-09, US-11, US-12)', () => {
     })
     expect(getToken()).toBeNull()
     spy.mockRestore()
+  })
+})
+
+describe('api client plain-language search (US-07)', () => {
+  const near = { lat: 48.3809, lng: -89.2477 }
+  const body = { understood: { category: null, keywords: [], user_type: null }, results: [], fallback: true }
+
+  it('sends the sentence to /api/search/smart and returns the whole answer', async () => {
+    mockFetch(200, body)
+    await expect(smartSearch('food for students tonight')).resolves.toEqual(body)
+    expect(fetch).toHaveBeenCalledWith('/api/search/smart?q=food%20for%20students%20tonight')
+  })
+
+  it('adds the location and a non-default sort', async () => {
+    mockFetch(200, body)
+    await smartSearch('shelter', { ...near, maxKm: 5 }, 'nearest')
+    expect(fetch).toHaveBeenCalledWith(
+      '/api/search/smart?q=shelter&lat=48.3809&lng=-89.2477&max_km=5&sort=nearest',
+    )
+  })
+
+  it('leaves out sort=best because it is the default', async () => {
+    mockFetch(200, body)
+    await smartSearch('food', undefined, 'best')
+    expect(fetch).toHaveBeenCalledWith('/api/search/smart?q=food')
+  })
+
+  it('sends the log-in token so the search is saved to history', async () => {
+    setToken('abc')
+    mockFetch(200, body)
+    await smartSearch('food')
+    expect(fetch).toHaveBeenCalledWith('/api/search/smart?q=food', {
+      method: 'GET',
+      headers: { Authorization: 'Bearer abc' },
+    })
+    setToken(null)
+  })
+
+  it('throws with the server detail on 422', async () => {
+    mockFetch(422, { detail: 'Search query must not be blank' })
+    await expect(smartSearch(' ')).rejects.toMatchObject({
+      status: 422,
+      message: 'Search query must not be blank',
+    })
   })
 })
