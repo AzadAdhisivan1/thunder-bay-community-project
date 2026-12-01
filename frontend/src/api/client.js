@@ -152,3 +152,7 @@ export const updateAdminService = (id, service) => request(`/admin/services/${en
 export const deleteAdminService = (id) => request(`/admin/services/${encodeURIComponent(id)}`, { method: 'DELETE' })
 // Dhara owns this endpoint. The form remains usable when it has not been deployed yet.
 export const suggestCategory = (name, description) => request('/admin/suggest-category', { method: 'POST', body: { name, description } })
+
+// US-15: no password data is returned by these endpoints.
+export const getAdminUsers = () => request('/admin/users')
+export const setAdminUserActive = (id, isActive) => request(`/admin/users/${encodeURIComponent(id)}`, { method: 'PATCH', body: { is_active: isActive } })

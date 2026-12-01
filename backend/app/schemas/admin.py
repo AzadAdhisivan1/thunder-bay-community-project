@@ -20,3 +20,8 @@ class ServiceIn(BaseModel):
 
 class AdminServiceOut(ServiceOut):
     is_stale: bool
+
+
+class UserStatusIn(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    is_active: bool

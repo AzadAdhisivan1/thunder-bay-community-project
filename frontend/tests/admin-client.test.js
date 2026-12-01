@@ -19,3 +19,12 @@ it.each([
     ...(body ? { body: JSON.stringify(body) } : {}),
   })
 })
+
+it('reads users and patches only active status', async () => {
+  api.setToken('test-token')
+  globalThis.fetch = vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => [] })
+  await api.getAdminUsers()
+  expect(fetch).toHaveBeenLastCalledWith('/api/admin/users', { method: 'GET', headers: { Authorization: 'Bearer test-token' } })
+  await api.setAdminUserActive(5, false)
+  expect(fetch).toHaveBeenLastCalledWith('/api/admin/users/5', { method: 'PATCH', headers: { Authorization: 'Bearer test-token', 'Content-Type': 'application/json' }, body: '{"is_active":false}' })
+})
