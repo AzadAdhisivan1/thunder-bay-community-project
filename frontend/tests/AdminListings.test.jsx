@@ -11,7 +11,7 @@ vi.mock('../src/api/client.js', () => ({ getAdminServices: vi.fn(), deleteAdminS
   getAdminCategories: vi.fn(), getService: vi.fn(), suggestCategory: vi.fn(), createAdminService: vi.fn(), updateAdminService: vi.fn() }))
 vi.mock('../src/context/AuthContext.jsx', () => ({ useAuth: vi.fn() }))
 const cats = [{ id: 1, name: 'Food', slug: 'food' }, { id: 2, name: 'Shelter', slug: 'shelter' }]
-const service = { id: 1, name: 'Test Centre', category: cats[0], address: 'Test street', latitude: 48.38, longitude: -89.24, last_updated: '2020-01-01', is_stale: true }
+const service = { id: 1, name: 'Test Centre', category: cats[0], address: 'Test street', latitude: 48.38, longitude: -89.24, last_updated: '2020-01-01', is_stale: true, hours: 'Old hours' }
 beforeEach(() => {
   vi.resetAllMocks()
   api.getAdminCategories.mockResolvedValue(cats)
@@ -64,7 +64,7 @@ it('edits loaded hours and shows validation errors without navigating', async ()
   api.updateAdminService.mockRejectedValue(Object.assign(new Error('Conflict'), { detail: [{ loc: ['body','name'], msg: 'Duplicate' }] }))
   form('/admin/services/1/edit')
   expect(await screen.findByLabelText('Name')).toHaveValue('Test Centre')
-  fireEvent.change(screen.getByLabelText('Hours'), { target: { value: 'Monday 9–5' } })
+  fireEvent.change(screen.getByRole('textbox', { name: 'Hours', exact: true }), { target: { value: 'Monday 9–5' } })
   fireEvent.click(screen.getByRole('button', { name: 'Save listing' }))
   expect(await screen.findByRole('alert')).toHaveTextContent('name: Duplicate')
   expect(api.updateAdminService).toHaveBeenCalledWith('1', expect.objectContaining({ hours: 'Monday 9–5' }))

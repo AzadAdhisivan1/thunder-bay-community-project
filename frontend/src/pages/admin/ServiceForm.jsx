@@ -75,22 +75,22 @@ export default function ServiceForm() {
     {error && <p role="alert" className="status-error">{error}</p>}
     <form className="admin-form" onSubmit={save}>
       <fieldset disabled={saving}>
-        <label>Name<input name="name" required maxLength={200} value={form.name} onChange={change} /></label>
-        <label>Description<textarea name="description" value={form.description} onChange={change} /></label>
+        <div className="admin-field"><label htmlFor="admin-name">Name</label><input id="admin-name" name="name" required maxLength={200} value={form.name} onChange={change} /></div>
+        <div className="admin-field"><label htmlFor="admin-description">Description</label><textarea id="admin-description" name="description" value={form.description} onChange={change} /></div>
         <button type="button" disabled={suggesting || !form.name.trim()} onClick={suggest}>{suggesting ? 'Suggesting…' : 'Suggest category'}</button>
         {notice && <p role="status">{notice}</p>}
-        <label>Category<select name="category_slug" required value={form.category_slug} onChange={change}>
+        <div className="admin-field"><label htmlFor="admin-category">Category</label><select id="admin-category" name="category_slug" required value={form.category_slug} onChange={change}>
           <option value="">Choose a category</option>{categories.map(c => <option key={c.id} value={c.slug}>{c.name}</option>)}
-        </select></label>
-        <label>Address<input name="address" required maxLength={300} value={form.address} onChange={change} /></label>
+        </select></div>
+        <div className="admin-field"><label htmlFor="admin-address">Address</label><input id="admin-address" name="address" required maxLength={300} value={form.address} onChange={change} /></div>
         <div className="admin-coordinates">
-          <label>Latitude<input name="latitude" type="number" step="any" min="-90" max="90" required value={form.latitude} onChange={change} /></label>
-          <label>Longitude<input name="longitude" type="number" step="any" min="-180" max="180" required value={form.longitude} onChange={change} /></label>
+          <div className="admin-field"><label htmlFor="admin-latitude">Latitude</label><input id="admin-latitude" name="latitude" type="number" step="any" min="-90" max="90" required value={form.latitude} onChange={change} /></div>
+          <div className="admin-field"><label htmlFor="admin-longitude">Longitude</label><input id="admin-longitude" name="longitude" type="number" step="any" min="-180" max="180" required value={form.longitude} onChange={change} /></div>
         </div>
-        <label>Hours<textarea name="hours" value={form.hours} onChange={change} /></label>
-        <label>Phone<input name="phone" type="tel" maxLength={50} value={form.phone} onChange={change} /></label>
-        <label>Website<input name="website" type="url" maxLength={300} value={form.website} onChange={change} /></label>
-        <label>Eligibility<textarea name="eligibility" value={form.eligibility} onChange={change} /></label>
+        <div className="admin-field"><label htmlFor="admin-hours">Hours</label><textarea id="admin-hours" name="hours" value={form.hours} onChange={change} /></div>
+        <div className="admin-field"><label htmlFor="admin-phone">Phone</label><input id="admin-phone" name="phone" type="tel" maxLength={50} value={form.phone} onChange={change} /></div>
+        <div className="admin-field"><label htmlFor="admin-website">Website</label><input id="admin-website" name="website" type="url" maxLength={300} value={form.website} onChange={change} /></div>
+        <div className="admin-field"><label htmlFor="admin-eligibility">Eligibility</label><textarea id="admin-eligibility" name="eligibility" value={form.eligibility} onChange={change} /></div>
         <button type="submit">{saving ? 'Saving…' : 'Save listing'}</button>{' '}<Link to="/admin">Cancel</Link>
       </fieldset>
     </form>

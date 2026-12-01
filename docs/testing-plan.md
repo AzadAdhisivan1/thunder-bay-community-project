@@ -80,3 +80,5 @@ docker compose exec -T frontend npm run build
 ```
 
 Use only the disposable `thunderlink_test` database for TEST_DATABASE_URL: fixtures rebuild it. Do not point tests at application data. `/api/admin/categories` is an additive, admin-only API documented in docs/api.md; the public category contract is unchanged.
+
+US-10 browser verification: Chromium at 1280 px and 360 px, against the real local PostgreSQL API with uniquely named synthetic records. Verified visitor redirect, normal-user rejection, admin login, stale flag, edit, create, suggestion-unavailable/manual-category path, cancel and confirmed delete. Fixed explicit textarea label associations and mobile table-caption sizing after visual inspection. No page errors or horizontal overflow. Browser fixtures are removed after the combined verification.

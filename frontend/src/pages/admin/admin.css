@@ -23,3 +23,7 @@
   .admin-table td { padding: 8px; border: 0; }
   .admin-coordinates { grid-template-columns: minmax(0,1fr); gap: 0; }
 }
+/* A table caption keeps intrinsic table sizing unless reset with the mobile rows. */
+@media (max-width: 600px) {
+  .admin-table caption { display: block; width: 100%; }
+}
