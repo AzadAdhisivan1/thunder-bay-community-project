@@ -77,6 +77,14 @@ export function searchServices(query, near) {
   return request(`/search?q=${encodeURIComponent(query)}${locationParams(near)}`)
 }
 
+// US-07 (+ US-06 distance, US-08 sort). Plain-language search, e.g. "food for students tonight".
+// Returns { understood: { category, keywords, user_type }, results: [service], fallback }.
+// sort: 'best' (default, ranked), 'nearest' (needs near) or 'name'. Logged-in searches are saved.
+export function smartSearch(query, near, sort = 'best') {
+  const sortParam = sort && sort !== 'best' ? `&sort=${encodeURIComponent(sort)}` : ''
+  return request(`/search/smart?q=${encodeURIComponent(query)}${locationParams(near)}${sortParam}`)
+}
+
 // US-04 (+ US-06 distance). Throws an error with status 404 when the service doesn't exist.
 export function getService(id, near) {
   const query = locationParams(near)

@@ -7,6 +7,7 @@ import ResultsPage from '../src/pages/ResultsPage.jsx'
 vi.mock('../src/api/client.js', () => ({
   getServicesByCategory: vi.fn(),
   searchServices: vi.fn(),
+  smartSearch: vi.fn(),
 }))
 
 vi.mock('../src/components/ResultsMap.jsx', () => ({
@@ -25,6 +26,9 @@ const withDistances = [
   { ...ranked[1], distance_km: 9.1 },
   { ...ranked[2], distance_km: 0.8 },
 ]
+
+// Typed searches go through /api/search/smart (US-07), which ranks on the server.
+const smartAnswer = { understood: { category: food, keywords: [], user_type: null }, results: ranked, fallback: false }
 
 function CurrentSearch() {
   return <p data-testid="search">{useLocation().search}</p>
@@ -61,14 +65,14 @@ afterEach(() => {
 
 describe('Sort by on the results page (US-08)', () => {
   it('starts on Best match and keeps the server order', async () => {
-    api.searchServices.mockResolvedValue(ranked)
+    api.smartSearch.mockResolvedValue(smartAnswer)
     renderAt('/results?q=food')
     expect(await cardNames()).toEqual(['Zulu Pantry', 'alpha Kitchen', 'Mike Market'])
     expect(screen.getByLabelText('Sort by')).toHaveValue('best')
   })
 
   it('sorts by name and puts the choice in the URL', async () => {
-    api.searchServices.mockResolvedValue(ranked)
+    api.smartSearch.mockResolvedValue(smartAnswer)
     renderAt('/results?q=food')
     await cardNames()
 
@@ -77,11 +81,11 @@ describe('Sort by on the results page (US-08)', () => {
     expect(await cardNames()).toEqual(['alpha Kitchen', 'Mike Market', 'Zulu Pantry'])
     expect(screen.getByTestId('search')).toHaveTextContent('?q=food&sort=name')
     // Changing the order doesn't fetch again.
-    expect(api.searchServices).toHaveBeenCalledTimes(1)
+    expect(api.smartSearch).toHaveBeenCalledTimes(1)
   })
 
   it('does not offer Nearest without a location', async () => {
-    api.searchServices.mockResolvedValue(ranked)
+    api.smartSearch.mockResolvedValue(smartAnswer)
     renderAt('/results?q=food')
     await cardNames()
     const options = within(screen.getByLabelText('Sort by')).getAllByRole('option')
@@ -99,20 +103,20 @@ describe('Sort by on the results page (US-08)', () => {
   })
 
   it('falls back to Best match when the URL asks for Nearest without a location', async () => {
-    api.searchServices.mockResolvedValue(ranked)
+    api.smartSearch.mockResolvedValue(smartAnswer)
     renderAt('/results?q=food&sort=nearest')
     expect(await cardNames()).toEqual(['Zulu Pantry', 'alpha Kitchen', 'Mike Market'])
     expect(screen.getByLabelText('Sort by')).toHaveValue('best')
   })
 
   it('keeps the sort from the URL when the page opens', async () => {
-    api.searchServices.mockResolvedValue(ranked)
+    api.smartSearch.mockResolvedValue(smartAnswer)
     renderAt('/results?q=food&sort=name')
     expect(await cardNames()).toEqual(['alpha Kitchen', 'Mike Market', 'Zulu Pantry'])
   })
 
   it('removes sort from the URL when going back to Best match', async () => {
-    api.searchServices.mockResolvedValue(ranked)
+    api.smartSearch.mockResolvedValue(smartAnswer)
     renderAt('/results?q=food&sort=name')
     await cardNames()
 
