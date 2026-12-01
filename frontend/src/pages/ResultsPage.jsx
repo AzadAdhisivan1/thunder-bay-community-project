@@ -5,6 +5,8 @@ import ResultsMap from '../components/ResultsMap.jsx'
 import SearchBar from '../components/SearchBar.jsx'
 import SortControl, { effectiveSort, hasDistances, sortServices } from '../components/SortControl.jsx'
 import ServiceCard from '../components/ServiceCard.jsx'
+import LocationControl from '../components/LocationControl.jsx'
+import { nearOf, useUserLocation } from '../context/LocationContext.jsx'
 
 // Owner: Kamakshi (list, US-02/03) + Dhara (map, US-05).
 // Reads ?category=<slug> or ?q=<text> from the URL, loads results from api/client.js,
@@ -27,12 +29,14 @@ export function describeSearch(search) {
 
 // Plain-language search; if that request fails, the plain keyword search still answers
 // (NFR-04), and the page says it is showing keyword results.
-async function loadSearch(query) {
+// `near` (US-06) is only passed when the user set a location, so requests without one are unchanged.
+async function loadSearch(query, near) {
   try {
-    const data = await smartSearch(query)
+    const data = near ? await smartSearch(query, near) : await smartSearch(query)
     return { services: data.results, search: { understood: data.understood, fallback: data.fallback } }
   } catch {
-    return { services: await searchServices(query), search: { fallback: true } }
+    const services = near ? await searchServices(query, near) : await searchServices(query)
+    return { services, search: { fallback: true } }
   }
 }
 
@@ -44,6 +48,7 @@ export default function ResultsPage() {
   const [services, setServices] = useState([])
   const [status, setStatus] = useState('loading')
   const [search, setSearch] = useState(null)
+  const { location } = useUserLocation()
 
   useEffect(() => {
     if (!query && !category) {
@@ -56,9 +61,13 @@ export default function ResultsPage() {
     setStatus('loading')
     setServices([])
     setSearch(null)
+    const near = nearOf(location)
     const load = query
-      ? loadSearch(query)
-      : getServicesByCategory(category).then((data) => ({ services: data, search: null }))
+      ? loadSearch(query, near)
+      : (near ? getServicesByCategory(category, near) : getServicesByCategory(category)).then((data) => ({
+          services: data,
+          search: null,
+        }))
     load
       .then((data) => {
         if (!ignore) {
@@ -73,7 +82,7 @@ export default function ResultsPage() {
     return () => {
       ignore = true
     }
-  }, [query, category])
+  }, [query, category, location])
 
   const sort = effectiveSort(searchParams.get('sort'), services)
   const sorted = sortServices(services, sort)
@@ -96,6 +105,7 @@ export default function ResultsPage() {
     <section className="results-page">
       <h1>{heading}</h1>
       <SearchBar key={query} initialQuery={query} />
+      <LocationControl />
       {understood && (
         <p className="search-understood" role="status">
           {understood}
@@ -136,7 +146,7 @@ export default function ResultsPage() {
             </ul>
           </div>
           <div className="results-map-wrap">
-            <ResultsMap services={services} />
+            <ResultsMap services={services} userPosition={location} />
           </div>
         </div>
       )}

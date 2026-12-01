@@ -2,6 +2,7 @@ import { Route, Routes } from 'react-router-dom'
 import Header from './components/Header.jsx'
 import RequireAuth from './components/RequireAuth.jsx'
 import { AuthProvider } from './context/AuthContext.jsx'
+import { LocationProvider } from './context/LocationContext.jsx'
 import FavouritesPage from './pages/FavouritesPage.jsx'
 import AdminPages from './pages/admin/AdminPages.jsx'
 import HomePage from './pages/HomePage.jsx'
@@ -14,6 +15,7 @@ import SignupPage from './pages/SignupPage.jsx'
 export default function App() {
   return (
     <AuthProvider>
+      <LocationProvider>
       <div className="app">
         <Header />
         <main className="app-main">
@@ -52,6 +54,7 @@ export default function App() {
           </Routes>
         </main>
       </div>
+      </LocationProvider>
     </AuthProvider>
   )
 }

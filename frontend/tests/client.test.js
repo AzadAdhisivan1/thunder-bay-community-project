@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
+  geocode,
   getCategories,
+  getRecommendations,
   getFavourites,
   getMe,
   getPreferences,
@@ -231,5 +233,21 @@ describe('api client plain-language search (US-07)', () => {
       status: 422,
       message: 'Search query must not be blank',
     })
+  })
+})
+
+describe('api client location and recommendations (US-06, US-13)', () => {
+  it('looks up an address', async () => {
+    mockFetch(200, { lat: 48.4, lng: -89.2, display_name: 'x' })
+    await geocode('500 Donald St E')
+    expect(fetch).toHaveBeenCalledWith('/api/geocode?q=500%20Donald%20St%20E')
+  })
+
+  it('asks for recommendations, with a location when given', async () => {
+    mockFetch(200, [])
+    await getRecommendations()
+    expect(fetch).toHaveBeenCalledWith('/api/me/recommendations?limit=6')
+    await getRecommendations({ lat: 48.38, lng: -89.25 }, 3)
+    expect(fetch).toHaveBeenLastCalledWith('/api/me/recommendations?limit=3&lat=48.38&lng=-89.25')
   })
 })
