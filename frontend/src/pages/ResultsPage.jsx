@@ -3,13 +3,15 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { getServicesByCategory, searchServices } from '../api/client.js'
 import ResultsMap from '../components/ResultsMap.jsx'
 import SearchBar from '../components/SearchBar.jsx'
+import SortControl, { effectiveSort, hasDistances, sortServices } from '../components/SortControl.jsx'
 import ServiceCard from '../components/ServiceCard.jsx'
 
 // Owner: Kamakshi (list, US-02/03) + Dhara (map, US-05).
 // Reads ?category=<slug> or ?q=<text> from the URL, loads results from api/client.js,
 // shows them as ServiceCards and passes the same list to ResultsMap.
+// ?sort=best|nearest|name picks the order (US-08).
 export default function ResultsPage() {
-  const [searchParams] = useSearchParams()
+  const [searchParams, setSearchParams] = useSearchParams()
   const query = (searchParams.get('q') || '').trim()
   const category = (searchParams.get('category') || '').trim()
 
@@ -42,6 +44,16 @@ export default function ResultsPage() {
     }
   }, [query, category])
 
+  const sort = effectiveSort(searchParams.get('sort'), services)
+  const sorted = sortServices(services, sort)
+
+  function changeSort(value) {
+    const next = new URLSearchParams(searchParams)
+    if (value === 'best') next.delete('sort')
+    else next.set('sort', value)
+    setSearchParams(next, { replace: true })
+  }
+
   // The category name comes from the results; fall back to the slug before they load.
   const categoryName = services[0]?.category?.name || category
   let heading = 'Results'
@@ -72,13 +84,20 @@ export default function ResultsPage() {
 
       {status === 'done' && services.length > 0 && (
         <div className="results-layout">
-          <ul className="results-list" aria-label="Results list">
-            {services.map((service) => (
-              <li key={service.id}>
-                <ServiceCard service={service} />
-              </li>
-            ))}
-          </ul>
+          <div className="results-column">
+            <SortControl
+              value={sort}
+              canSortByDistance={hasDistances(services)}
+              onChange={changeSort}
+            />
+            <ul className="results-list" aria-label="Results list">
+              {sorted.map((service) => (
+                <li key={service.id}>
+                  <ServiceCard service={service} />
+                </li>
+              ))}
+            </ul>
+          </div>
           <div className="results-map-wrap">
             <ResultsMap services={services} />
           </div>

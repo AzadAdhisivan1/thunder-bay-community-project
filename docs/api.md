@@ -116,7 +116,7 @@ Favourites and history are deleted automatically when the listing or the user is
 
 Used when the user denies location or types an address instead. Calls Nominatim limited to the Thunder Bay area (`viewbox` + `bounded=1`), sends a `User-Agent` naming the app, waits at least 1 second between calls, and caches answers (same address → no second call).
 
-## Plain-language search (US-07) 📝 [Santhosh] with ranking (US-08) 📝 [Kamakshi]
+## Plain-language search (US-07) 📝 [Santhosh] with ranking (US-08) ✅ [Kamakshi]
 
 | Method | Path | Returns |
 |---|---|---|
@@ -141,7 +141,18 @@ Used when the user denies location or types an address instead. Calls Nominatim 
 - **Logged in (optional token):** record the search with `crud.users.record_search(db, user, q, category_id)`; if the user saved `max_distance_km` and sent a location but no `max_km`, use their saved distance (US-12: "hides further results by default").
 - Blank `q` → `422`. `/api/search` stays exactly as in Sprint 1.
 
-Ranking (`app/nlp/ranking.py`, Kamakshi): a pure function, e.g. `rank(services, keywords, user_type, distances) -> list[Service]`. Name match > category match > description match; eligibility that fits `user_type` (e.g. "seniors" for `senior`) scores higher, eligibility that excludes it ("youth only" for a senior) lower; a small penalty per km when a location is given; ties by name. Same input → same order.
+Ranking (`app/nlp/ranking.py`, Kamakshi) ✅: a pure function, no database.
+
+```python
+from app.nlp.ranking import rank
+rank(services, keywords, user_type=None, distances=None) -> list
+# services:  Service objects (or dicts with the same fields)
+# keywords:  list of words, e.g. understood["keywords"]
+# user_type: "general" | "student" | "senior" | "youth" | "newcomer" | "family" | None
+# distances: optional {service.id: distance_km}, e.g. {s.id: km for s, km in with_distance(...)}
+```
+
+Score per service: each keyword +3 in the name, else +2 in the category name, else +1 in the description; +2 when the eligibility fits `user_type` (e.g. "Seniors" for `senior`), −2 when it is for a different group ("youth only" for a senior; "open to everyone" is neutral); −0.1 per km when a distance is given. Ties by name, then id. Same input → same order.
 
 ## Recommendations (US-13) 📝 [Dhara]
 
@@ -154,6 +165,8 @@ Ranking (`app/nlp/ranking.py`, Kamakshi): a pure function, e.g. `rank(services, 
 ## Admin: listings (US-10, NFR-07) 📝 [Santhosh]
 
 All `/api/admin/*` routes use `require_admin` on the whole router.
+
+US-10 adds `GET /api/admin/categories` → `[{id, name, slug}]` including empty categories, so admins can assign a category even after its last service is removed. The public `/api/categories` still excludes empty categories. This additive endpoint is used only by the admin form.
 
 | Method | Path | Body | Returns |
 |---|---|---|---|

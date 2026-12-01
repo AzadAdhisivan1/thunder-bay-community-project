@@ -237,3 +237,37 @@ def test_migration_0003_downgrades_and_upgrades_cleanly(pg_engine, monkeypatch):
     with pg_engine.connect() as conn:
         assert conn.scalar(text("SELECT to_regclass('public.users')")) is None
     command.upgrade(config, "head")
+
+
+def test_admin_edit_and_delete_on_postgres(pg, pg_client):
+    from datetime import datetime, timezone
+    from app.auth import create_token
+    service = add(pg, 'Old listing', HOME.lat, HOME.lng)
+    service.last_updated = datetime(2020, 1, 1, tzinfo=timezone.utc)
+    admin = make_user(pg, email='admin@example.com', role='admin')
+    pg.add(Favourite(user_id=admin.id, service_id=service.id)); pg.commit()
+    headers = {'Authorization': f'Bearer {create_token(admin)}'}
+    assert pg_client.get('/api/admin/services', headers=headers).json()[0]['is_stale'] is True
+    response = pg_client.put(f'/api/admin/services/{service.id}', headers=headers, json={
+        'name': 'Updated listing', 'category_slug': 'food', 'address': 'Demo address',
+        'latitude': HOME.lat + .01, 'longitude': HOME.lng, 'hours': 'Monday 9–5',
+    })
+    assert response.status_code == 200 and response.json()['hours'] == 'Monday 9–5'
+    assert pg_client.get('/api/admin/services', headers=headers).json()[0]['is_stale'] is False
+    assert pg.scalar(text('SELECT ST_Y(location::geometry) FROM services WHERE id=:id'), {'id':service.id}) == pytest.approx(HOME.lat+.01)
+    assert pg_client.delete(f'/api/admin/services/{service.id}', headers=headers).status_code == 204
+    assert pg.scalar(text('SELECT count(*) FROM favourites')) == 0
+
+
+def test_smart_search_with_postgis_location(pg, pg_client):
+    add(pg, 'Far Food', 48.4809, HOME.lng)
+    near = add(pg, 'Near Food', HOME.lat, HOME.lng)
+    response = pg_client.get('/api/search/smart', params={
+        'q': 'I need a meal', 'lat': HOME.lat, 'lng': HOME.lng, 'max_km': 2, 'sort': 'nearest',
+    })
+    assert response.status_code == 200
+    data = response.json()
+    assert data['fallback'] is False
+    assert data['understood']['category']['slug'] == 'food'
+    assert [s['id'] for s in data['results']] == [near.id]
+    assert data['results'][0]['distance_km'] == 0

@@ -3,6 +3,7 @@ import Header from './components/Header.jsx'
 import RequireAuth from './components/RequireAuth.jsx'
 import { AuthProvider } from './context/AuthContext.jsx'
 import FavouritesPage from './pages/FavouritesPage.jsx'
+import AdminPages from './pages/admin/AdminPages.jsx'
 import HomePage from './pages/HomePage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import PreferencesPage from './pages/PreferencesPage.jsx'
@@ -43,7 +44,7 @@ export default function App() {
               path="/admin/*"
               element={
                 <RequireAuth role="admin">
-                  <h1>Admin</h1>
+                  <AdminPages />
                 </RequireAuth>
               }
             />

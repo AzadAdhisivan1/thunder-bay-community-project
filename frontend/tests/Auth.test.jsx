@@ -5,6 +5,7 @@ import * as api from '../src/api/client.js'
 
 vi.mock('../src/api/client.js', () => ({
   getCategories: vi.fn(),
+  getAdminServices: vi.fn(),
   getMe: vi.fn(),
   login: vi.fn(),
   register: vi.fn(),
@@ -39,6 +40,7 @@ function fillIn(email, password) {
 
 beforeEach(() => {
   api.getCategories.mockResolvedValue([])
+  api.getAdminServices.mockResolvedValue([])
   api.getMe.mockResolvedValue(null)
   api.logout.mockResolvedValue(undefined)
   api.getFavourites.mockResolvedValue([])
@@ -185,6 +187,6 @@ describe('pages that need an account', () => {
   it('lets admins open the admin pages', async () => {
     api.getMe.mockResolvedValue(admin)
     renderApp('/admin')
-    expect(await screen.findByRole('heading', { name: 'Admin' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Manage listings' })).toBeInTheDocument()
   })
 })
