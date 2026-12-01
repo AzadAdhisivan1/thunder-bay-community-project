@@ -143,3 +143,12 @@ export function getPreferences() {
 export function savePreferences(prefs) {
   return request('/me/preferences', { method: 'PUT', body: prefs })
 }
+
+// US-10: admin listings. Authentication headers and API errors use request() above.
+export const getAdminServices = () => request('/admin/services')
+export const getAdminCategories = () => request('/admin/categories')
+export const createAdminService = (service) => request('/admin/services', { method: 'POST', body: service })
+export const updateAdminService = (id, service) => request(`/admin/services/${encodeURIComponent(id)}`, { method: 'PUT', body: service })
+export const deleteAdminService = (id) => request(`/admin/services/${encodeURIComponent(id)}`, { method: 'DELETE' })
+// Dhara owns this endpoint. The form remains usable when it has not been deployed yet.
+export const suggestCategory = (name, description) => request('/admin/suggest-category', { method: 'POST', body: { name, description } })

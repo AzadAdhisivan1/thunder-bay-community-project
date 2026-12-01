@@ -1,0 +1,29 @@
+.admin-area { min-width: 0; overflow-wrap: anywhere; }
+.admin-area nav { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 20px; }
+.admin-area button { padding: 8px 12px; border: 1px solid #7c8b9a; border-radius: 5px; background: white; color: #183b56; font: inherit; cursor: pointer; }
+.admin-area button:disabled { opacity: .6; cursor: wait; }
+.admin-table { border-collapse: collapse; width: 100%; background: white; }
+.admin-table th, .admin-table td { text-align: left; padding: 12px; border-bottom: 1px solid #d9e2ec; }
+.admin-table caption { text-align: left; margin: 8px 0; }
+.admin-table .is-stale { background: #fff6df; }
+.stale-label { display: block; color: #815400; font-size: .85rem; }
+.admin-confirm { padding: 16px; border: 2px solid #a73b28; background: #fff5f3; margin: 16px 0; }
+.admin-confirm button { margin-right: 8px; }
+.admin-form { max-width: 680px; }
+.admin-form fieldset { border: 0; padding: 0; min-width: 0; }
+.admin-form label { display: block; font-weight: 600; margin: 14px 0; }
+.admin-form input, .admin-form textarea, .admin-form select { display: block; width: 100%; min-width: 0; margin-top: 5px; padding: 10px; border: 1px solid #9aa5b1; border-radius: 5px; font: inherit; background: white; }
+.admin-form textarea { min-height: 80px; resize: vertical; }
+.admin-coordinates { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
+@media (max-width: 600px) {
+  .admin-table thead { display: none; }
+  .admin-table, .admin-table tbody, .admin-table tr, .admin-table td { display: block; }
+  .admin-table tr { padding: 8px; margin-bottom: 12px; border: 1px solid #d9e2ec; }
+  .admin-table td::before { content: attr(data-label) ': '; font-weight: 600; }
+  .admin-table td { padding: 8px; border: 0; }
+  .admin-coordinates { grid-template-columns: minmax(0,1fr); gap: 0; }
+}
+/* A table caption keeps intrinsic table sizing unless reset with the mobile rows. */
+@media (max-width: 600px) {
+  .admin-table caption { display: block; width: 100%; }
+}
