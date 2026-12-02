@@ -252,3 +252,19 @@ def test_limit_and_login_required(client, make_user, auth_headers, town):
 
 def test_recommendations_on_empty_database(client, make_user, auth_headers):
     assert get_recs(client, auth_headers(make_user(email="empty@example.com"))) == []
+
+
+def test_search_words_match_whole_words_only(client, make_user, auth_headers, make_service, db_session):
+    make_service(name="Embedded Systems Lab", category="Employment", description="Hardware training")
+    make_service(name="Warm Bed Program", category="Shelter", description="A bed for the night")
+    user = make_user(email="words@example.com")
+    record_search(db_session, user, "bed", category_id=None)
+    recs = get_recs(client, auth_headers(user))
+    assert [r["service"]["name"] for r in recs] == ["Warm Bed Program"]
+    assert recs[0]["reason"] == "Matches your recent searches"
+
+
+def test_nobody_saved_anything_is_not_called_popular(client, make_user, auth_headers, town):
+    recs = get_recs(client, auth_headers(make_user(email="first@example.com")))
+    assert recs  # new users still see services
+    assert all(r["reason"] == "A place to start" for r in recs)

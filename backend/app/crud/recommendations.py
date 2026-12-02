@@ -63,8 +63,9 @@ def recommend(db: Session, user: User, near: GeoPoint | None = None, limit: int 
         if searched_categories[service.category_id]:
             signals.append((min(CAP, SEARCHED_CATEGORY * searched_categories[service.category_id]),
                             f"Because you searched for {service.category.name} services"))
-        text = f"{service.name} {service.description or ''}".lower()
-        hits = sum(count for word, count in searched_words.items() if word in text)
+        # Whole words only, so a search for "bed" doesn't match "embedded".
+        words = set(classifier.tokenize(f"{service.name} {service.description or ''}"))
+        hits = sum(count for word, count in searched_words.items() if word in words)
         if hits:
             signals.append((min(CAP, SEARCHED_WORD * hits), "Matches your recent searches"))
         fit = ranking.user_type_score(service, user.user_type)
@@ -79,8 +80,15 @@ def recommend(db: Session, user: User, near: GeoPoint | None = None, limit: int 
             personal.append(Recommendation(service, best[1], round(total, 6), km))
 
     if not personal:
+        # Nothing personal yet: the most-saved services. Only say "popular" when someone saved it.
         personal = [
-            Recommendation(s, "Popular with other users", float(popularity[s.id]), km) for s, km in rows
+            Recommendation(
+                s,
+                "Popular with other users" if popularity[s.id] else "A place to start",
+                float(popularity[s.id]),
+                km,
+            )
+            for s, km in rows
         ]
     personal.sort(key=lambda r: (-r.score, r.service.name, r.service.id))
     return personal[:limit]
