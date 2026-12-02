@@ -180,6 +180,6 @@ The contract for the remaining Sprint 3 endpoints (smart search, ranking, geocod
 
 ### Still planned in Sprint 2
 
-- **Location UI (US-06, Dhara):** "Use my location" button, distance on each card and the details page, "You are here" marker on the map, a message when location is denied.
+- **Location UI (US-06, Dhara), merged in PR #23:** "Use my location" button with a typed-address fallback (`/api/geocode`), distance on each card and the details page, "You are here" marker on the map, a message when location is denied. The same PR adds recommendations (US-13, `crud/recommendations.py`) and the category suggestion (US-14, `nlp/classifier.py`, evaluated by `ml/evaluate_classifier.py`).
 - **Plain-language search and ranking (US-07, US-08):** an `nlp` module that turns a sentence into a category and eligibility hints, then ranks results. It falls back to keyword search on failure or timeout (NFR-04).
 - **Accounts and admin (US-09 to US-15):** users and roles tables, hashed passwords (bcrypt), and role checks on admin endpoints that return 403 (NFR-03).

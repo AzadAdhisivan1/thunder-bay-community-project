@@ -45,9 +45,22 @@ function FitToMarkers({ positions }) {
   return null
 }
 
-export default function ResultsMap({ services = [] }) {
+// The user's own position (US-06): a different-looking marker so it isn't taken for a service.
+const userIcon = L.divIcon({
+  className: 'user-marker',
+  html: '<span aria-hidden="true"></span>',
+  iconSize: [18, 18],
+  iconAnchor: [9, 9],
+})
+
+export default function ResultsMap({ services = [], userPosition = null }) {
   const mappable = services.filter(hasCoordinates)
+  const user = hasCoordinates({ latitude: userPosition?.lat, longitude: userPosition?.lng })
+    ? [userPosition.lat, userPosition.lng]
+    : null
+  // The view fits the results and the user, so both are visible.
   const positions = mappable.map((service) => [service.latitude, service.longitude])
+  if (user) positions.push(user)
 
   return (
     <div className="results-map" aria-label="Map of results">
@@ -70,6 +83,13 @@ export default function ResultsMap({ services = [] }) {
             </Popup>
           </Marker>
         ))}
+        {user && (
+          <Marker position={user} icon={userIcon} zIndexOffset={1000}>
+            <Popup>
+              <strong>You are here</strong>
+            </Popup>
+          </Marker>
+        )}
         <FitToMarkers positions={positions} />
       </MapContainer>
     </div>

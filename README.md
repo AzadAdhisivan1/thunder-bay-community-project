@@ -17,7 +17,7 @@ Thunder Link helps people in Thunder Bay find community services (food banks, sh
 
 **Goal:** every story in the backlog (US-01 to US-15) working on `main`, tested, and demoable with `docker compose up`. The TA grades the repository and a live demo, so **a story only counts once its PR is merged into `main`**.
 
-**Status on `main` (Dec 1, 52 of 73 points):** Done: US-01 to US-05, US-07 to US-12, US-15. In progress: US-06 (API done, location UI open). To do: US-13, US-14. Details in [`docs/backlog.md`](docs/backlog.md).
+**Status on `main` (Dec 2, 73 of 73 points):** all 15 stories (US-01 to US-15) are done and merged. Details in [`docs/backlog.md`](docs/backlog.md).
 
 **Rules for every PR**
 - Branch from the latest `main`: `git checkout main && git pull && git checkout -b feature/us-07-smart-search`
@@ -198,7 +198,7 @@ Run this start to finish before every release and before the P6 demo. It assumes
 5. **Admin (US-10, US-15, NFR-07).** Log in as the admin. Under **Admin**: listings older than 6 months are flagged; add a listing and search for it (it appears straight away); edit its hours; delete it. Under **Users**, deactivate the account from step 3, then try to log in with it ("Account is deactivated"), and reactivate it.
 6. **API (all stories).** http://localhost:8000/docs lists every endpoint. For example, `GET /api/search/smart?q=I need food tonight&lat=48.3809&lng=-89.2477` returns Food services nearest first with what was understood (US-06, US-07).
 
-Not in this walkthrough yet, because they aren't merged: the "Use my location" button and distances in the UI (US-06), recommendations (US-13) and category suggestion (US-14).
+7. **Location, recommendations and category suggestion (US-06, US-13, US-14).** On a results page press **Use my location**, or type `500 Donald St E` if location is blocked: every card shows its distance and a blue "You are here" dot appears on the map. Log in as a user who set preferences: the home page shows **Recommended for you** with a reason for each. As the admin, start a new listing, describe a food service and press **Suggest category**: "Suggested Food".
 
 ## Running the tests
 

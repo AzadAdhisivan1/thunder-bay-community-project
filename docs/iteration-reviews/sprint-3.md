@@ -1,6 +1,6 @@
 # Sprint 3 review (P4 → P5)
 
-Sprint 3: November 8 to December 1, 2026 (PRs #10 to #20).
+Sprint 3: November 8 to December 2, 2026 (PRs #10 to #23).
 
 ## 1. What we planned
 
@@ -16,16 +16,17 @@ Finish Sprint 2 (US-06 UI, US-07, US-08) and deliver US-09 to US-15, so the fina
 | US-10 | Done: admin listings API and pages, stale flag after 6 months (NFR-07) | #16 |
 | US-11, US-12 | Done: favourites and preferences API and pages | #10, #18 |
 | US-15 | Done: deactivate / reactivate users, sessions end at once | #17 |
-| US-06 | API done in Sprint 2; location UI still open | – |
-| US-13, US-14 | Not merged | – |
+| US-06 | Done: distance API (Sprint 2); Use my location, typed-address fallback, distances on cards and details, You are here marker | #9, #23 |
+| US-13 | Done: recommendations from preferences, searches and favourites, with a reason for each | #23 |
+| US-14 | Done: Naive Bayes category suggestion, 86% held-out accuracy (target 75%) | #23 |
 
-Done on `main`: 52 of 73 points (71%). Tests: 289 backend (including PostGIS) and 128 frontend, all passing in CI.
+Done on `main`: 73 of 73 points (100%). Tests: 318 backend (including PostGIS) and 144 frontend, all passing.
 
 ## 3. Difficulties
 
 - Technical:
   - Six PRs were built in parallel and conflicted in `App.jsx`, the PostGIS tests and the testing plan; resolved by keeping both sides and re-running every suite on the combined code.
-  - One frontend test failed only when all files ran in parallel (a 1-second wait); fixed by giving async checks 3 seconds (PR #19).
+  - One frontend test failed only when all files ran in parallel. Giving async checks 3 seconds (PR #19) helped, but the real cause was the test clicking Save while the button was still disabled; it now waits until the button is enabled (PR #23).
   - Docker Desktop on Windows repeatedly failed to start because of a stale socket file.
 - Collaboration:
   - PR #12 targeted a teammate's branch instead of `main`, so its pages never reached `main` when merged; re-opened against `main` as PR #18.

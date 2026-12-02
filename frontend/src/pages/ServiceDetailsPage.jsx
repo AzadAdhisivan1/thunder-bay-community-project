@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { getService } from '../api/client.js'
 import FavouriteButton from '../components/FavouriteButton.jsx'
+import { formatDistance } from '../components/LocationControl.jsx'
+import { nearOf, useUserLocation } from '../context/LocationContext.jsx'
 
 // Owner: Kamakshi (US-04).
 // Shows name, address, hours, phone, website and eligibility.
@@ -30,12 +32,14 @@ export default function ServiceDetailsPage() {
   const { id } = useParams()
   const [service, setService] = useState(null)
   const [status, setStatus] = useState('loading')
+  const { location } = useUserLocation()
 
   useEffect(() => {
     let ignore = false
     setStatus('loading')
     setService(null)
-    getService(id)
+    const near = nearOf(location)
+    ;(near ? getService(id, near) : getService(id))
       .then((data) => {
         if (!ignore) {
           setService(data)
@@ -48,7 +52,7 @@ export default function ServiceDetailsPage() {
     return () => {
       ignore = true
     }
-  }, [id])
+  }, [id, location])
 
   if (status === 'loading') {
     return (
@@ -81,6 +85,9 @@ export default function ServiceDetailsPage() {
       <dl className="details-list">
         <Field label="Category">{text(service.category?.name)}</Field>
         <Field label="Address">{text(service.address)}</Field>
+        {formatDistance(service.distance_km) && (
+          <Field label="Distance">{`${formatDistance(service.distance_km)} from ${location?.label || 'you'}`}</Field>
+        )}
         <Field label="Hours">{text(service.hours)}</Field>
         <Field label="Phone">
           {hasValue(service.phone) ? (

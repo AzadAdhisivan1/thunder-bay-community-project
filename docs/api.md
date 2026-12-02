@@ -108,7 +108,7 @@ Backend helpers (`app/auth.py`): `Depends(get_current_user)` (must be logged in)
 
 Favourites and history are deleted automatically when the listing or the user is removed (`ON DELETE CASCADE`).
 
-## Address lookup for location (US-06) 📝 [Dhara]
+## Address lookup for location (US-06) ✅ [Dhara]
 
 | Method | Path | Returns |
 |---|---|---|
@@ -154,13 +154,13 @@ rank(services, keywords, user_type=None, distances=None) -> list
 
 Score per service: each keyword +3 in the name, else +2 in the category name, else +1 in the description; +2 when the eligibility fits `user_type` (e.g. "Seniors" for `senior`), −2 when it is for a different group ("youth only" for a senior; "open to everyone" is neutral); −0.1 per km when a distance is given. Ties by name, then id. Same input → same order.
 
-## Recommendations (US-13) 📝 [Dhara]
+## Recommendations (US-13) ✅ [Dhara]
 
 | Method | Path | Returns |
 |---|---|---|
 | GET | `/api/me/recommendations?lat=&lng=&limit=6` | `[{service, reason}]` (login required) |
 
-`reason` is a short sentence for the UI, e.g. `"Because you chose Food"`, `"Popular with other users"`. Use the user's preferences (`user_type`, categories), their recent searches (`crud.users.recent_searches`) and popularity (number of favourites). A brand-new user with no preferences or history gets the most popular services. Never recommend something already in their favourites. Respect `max_distance_km` when a location is given.
+`reason` is a short sentence for the UI, e.g. `"Because you chose Food"`, `"Because you searched for Shelter services"`, `"Matches your recent searches"` (whole words only), `"Suits students"`, `"Popular with other users"`, or `"A place to start"` when nobody has saved anything yet. Use the user's preferences (`user_type`, categories), their recent searches (`crud.users.recent_searches`) and popularity (number of favourites). A brand-new user with no preferences or history gets the most popular services. Never recommend something already in their favourites. Respect `max_distance_km` when a location is given.
 
 ## Admin: listings (US-10, NFR-07) 📝 [Santhosh]
 
@@ -177,13 +177,13 @@ US-10 adds `GET /api/admin/categories` → `[{id, name, slug}]` including empty 
 
 `service_in` = `{name, category_slug, address, latitude, longitude, description, hours, phone, website, eligibility}` (last five optional). Same name + address as another listing → `409`. Unknown category → `422`. `is_stale` = `last_updated` older than 6 months. A new listing appears in `/api/search` straight away.
 
-## Admin: category suggestion (US-14) 📝 [Dhara]
+## Admin: category suggestion (US-14) ✅ [Dhara]
 
 | Method | Path | Body | Returns |
 |---|---|---|---|
 | POST | `/api/admin/suggest-category` | `{name, description}` | `{category, confidence, alternatives: [{category, confidence}]}` |
 
-`app/nlp/classifier.py`: Naive Bayes trained on the listings in the database (word counts from name + description), plain Python. `category` can be `null` when confidence is low. The admin form only pre-fills the suggestion; the admin's choice is what gets saved.
+`app/nlp/classifier.py`: Naive Bayes trained on the listings in the database (word counts from name + description), plain Python. `category` can be `null` when confidence is low. The admin form only pre-fills the suggestion; the admin's choice is what gets saved. Held-out accuracy (leave-one-out on the 50 real listings): 86%, target 75%; run `python ml/evaluate_classifier.py` for the per-category breakdown.
 
 ## Admin: users (US-15) 📝 [Santhosh]
 

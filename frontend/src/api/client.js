@@ -164,3 +164,13 @@ export const suggestCategory = (name, description) => request('/admin/suggest-ca
 // US-15: no password data is returned by these endpoints.
 export const getAdminUsers = () => request('/admin/users')
 export const setAdminUserActive = (id, isActive) => request(`/admin/users/${encodeURIComponent(id)}`, { method: 'PATCH', body: { is_active: isActive } })
+
+// US-06 (Dhara): an address near Thunder Bay -> { lat, lng, display_name }. 404 when not found.
+export function geocode(address) {
+  return request(`/geocode?q=${encodeURIComponent(address)}`)
+}
+
+// US-13 (Dhara): [{ service, reason }] for the logged-in user. `near` adds distances.
+export function getRecommendations(near, limit = 6) {
+  return request(`/me/recommendations?limit=${limit}${locationParams(near)}`)
+}
