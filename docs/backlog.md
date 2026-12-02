@@ -11,15 +11,15 @@ Last updated: December 1, 2026 (after PR #19).
 | 3 | US-03 | Keyword search | Blocker | 3 | 1 | Santhosh (API), Kamakshi (UI) | Done | PRs #3, #8 |
 | 4 | US-04 | View service details | Critical | 2 | 1 | Santhosh (API), Kamakshi (UI) | Done | PRs #3, #8 |
 | 5 | US-05 | See results on a map | Critical | 5 | 1 | Dhara | Done | Leaflet + OpenStreetMap (PR #5) |
-| 6 | US-06 | Use my location for distance | Critical | 5 | 2 | Azad (API), Dhara (UI) | In Progress | API done: PostGIS distances, nearest first, radius (PR #9). Left: location button, typed-address fallback, distances in the UI |
+| 6 | US-06 | Use my location for distance | Critical | 5 | 2 | Azad (API), Dhara (UI) | Done | API: PostGIS distances, nearest first, radius (PR #9). UI: Use my location, typed-address fallback via `/api/geocode`, distances on cards and details, You are here marker (branch `feature/us-06-13-14-location-recs-suggest`) |
 | 7 | US-07 | Plain language search | Critical | 8 | 2 | Santhosh (API), Kamakshi (UI) | In Progress | `/api/search/smart` with keyword fallback (PR #15). Left: results page calls it and shows what was understood |
 | 8 | US-08 | Ranked results | Major | 8 | 2 | Kamakshi | Done | `rank()` and Sort by (PR #13) |
 | 9 | US-09 | Register and log in | Major | 5 | 3 | Azad (API), Kamakshi (UI) | Done | PRs #10, #11 |
 | 10 | US-10 | Admin manages listings | Major | 5 | 3 | Santhosh | Done | Admin API and pages, stale flag (PR #16) |
 | 11 | US-12 | Set preferences | Minor | 3 | 3 | Azad (API), Kamakshi (UI) | Done | PRs #10, #18 |
 | 12 | US-11 | Save favourites | Minor | 3 | 3 | Azad (API), Kamakshi (UI) | Done | PRs #10, #18 |
-| 13 | US-13 | Personalized recommendations | Minor | 8 | 3 | Dhara | To Do | Tables and search history ready (PR #10) |
-| 14 | US-14 | ML category suggestion | Minor | 8 | 3 | Dhara | To Do | Admin form already calls the agreed endpoint and falls back without it (PR #16) |
+| 13 | US-13 | Personalized recommendations | Minor | 8 | 3 | Dhara | Done | `/api/me/recommendations` from preferences, searches and favourites, never repeats a saved service, popular services for new users; Recommended for you on the home page (same branch) |
+| 14 | US-14 | ML category suggestion | Minor | 8 | 3 | Dhara | Done | Naive Bayes `suggest-category`, admin's choice is saved; 86% held-out accuracy, target 75% (`ml/evaluate_classifier.py`, same branch) |
 | 15 | US-15 | Admin manages users | Trivial | 2 | 3 | Santhosh | Done | Deactivate/reactivate ends sessions (PR #17) |
 
 **Total 73 points. Done on `main`: 44 (60%).** In progress: US-06, US-07 (13 points, backend parts merged). To Do: US-13, US-14 (16 points).
