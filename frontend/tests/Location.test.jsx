@@ -99,7 +99,7 @@ describe('Use my location (US-06)', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Use my location' }))
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Location access was denied')
-    expect(screen.getByText('Far Pantry')).toBeInTheDocument() // results still show
+    expect(await screen.findByText('Far Pantry')).toBeInTheDocument() // results still show
 
     fireEvent.change(screen.getByLabelText('Or type an address'), { target: { value: '500 Donald St E' } })
     fireEvent.click(screen.getByRole('button', { name: 'Set' }))
@@ -118,7 +118,7 @@ describe('Use my location (US-06)', () => {
     fireEvent.change(await screen.findByLabelText(/an address/), { target: { value: 'Nowhere Rd' } })
     fireEvent.click(screen.getByRole('button', { name: 'Set' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('Address not found in the Thunder Bay area')
-    expect(screen.getByText('Far Pantry')).toBeInTheDocument()
+    expect(await screen.findByText('Far Pantry')).toBeInTheDocument()
   })
 
   it('clearing the location goes back to results without distances', async () => {
