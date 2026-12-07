@@ -36,7 +36,8 @@ describe('Recommended for you (US-13)', () => {
     ])
     renderHome()
     expect(await screen.findByRole('heading', { name: 'Recommended for you' })).toBeInTheDocument()
-    expect(screen.getByText('Campus Food Pantry')).toBeInTheDocument()
+    // The heading shows while the list is still loading, so wait for the list itself.
+    expect(await screen.findByText('Campus Food Pantry')).toBeInTheDocument()
     expect(screen.getByText('Because you chose Food')).toBeInTheDocument()
     expect(screen.getByText('Popular with other users')).toBeInTheDocument()
   })
